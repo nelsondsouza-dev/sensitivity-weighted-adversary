@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this preprint, Lean 4 formalization, or certificate suite, please cite it as below."
+title: "Low-Degree Sensitivity Ceilings, Weighted Adversary Equivalence, and Structural Barriers Toward s(F) = O(Q_E(F)^{3/2})"
+authors:
+  - family-names: Dsouza
+    given-names: Nelson
+    orcid: "https://orcid.org/0009-0008-5328-2722"
+    email: "nelson@adaptiveweights.com"
+date-released: 2026-12-26
+license: CC-BY-4.0
+repository-code: "https://github.com/nelsondsouza-dev/sensitivity-weighted-adversary"
+keywords:
+  - Boolean function complexity
+  - sensitivity
+  - block sensitivity
+  - quantum query complexity
+  - general adversary bound
+  - Lean 4
+  - Walsh-Fourier analysis

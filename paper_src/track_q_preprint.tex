@@ -1,0 +1,571 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=0.82in,top=0.72in,bottom=0.78in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage{placeins}
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection}{0.45em}{}
+\usepackage[hidelinks]{hyperref}
+
+\setlist[itemize]{nosep,leftmargin=1.35em,topsep=3pt}
+\setlist[enumerate]{nosep,leftmargin=1.5em,topsep=3pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Adv}{\operatorname{Adv}}
+\newcommand{\fbs}{\operatorname{fbs}}
+\newcommand{\bs}{\operatorname{bs}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\Sens}{\operatorname{Sens}}
+\newcommand{\NAE}{\mathrm{NAE}}
+\newcommand{\OR}{\mathrm{OR}}
+\newcommand{\PAR}{\mathrm{PAR}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\E}{\mathbb{E}}
+
+\title{\vspace{-1.0em}\textbf{Low-Degree Sensitivity Ceilings, Weighted Adversary Equivalence, and Structural Barriers Toward $s(F) = O(Q_E(F)^{3/2})$}}
+\author{Nelson Dsouza\\
+\small
+\noindent Independent Researcher $\cdot$ \href{mailto:nelson@adaptiveweights.com}{\texttt{nelson@adaptiveweights.com}} $\cdot$ ORCID: \href{https://orcid.org/0009-0008-5328-2722}{0009-0008-5328-2722}\\[2pt]
+\noindent \url{https://github.com/nelsondsouza-dev/sensitivity-weighted-adversary}}
+\date{December 26, 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.4em}
+
+\begin{abstract}
+Chiruvella, Kayal, Mittal, Paraashar, and Saurabh (\emph{arXiv:2611.16412}, Problem~12.3 and Corollary~7.4) ask whether every total Boolean function satisfies $s(F) = O(Q_E(F)^{3/2})$, equivalently $\fbs(f) \le \max\{\deg(f), \Adv^{\pm}(f)\}^{3/2}$. I do \emph{not} resolve this universal exponent conjecture in either direction. Instead, I establish exact finite-degree bounds, lossless reformulations, unconditional weighted theorems for structured families, exact finite-range certificates, and a taxonomy of blocked proof routes. First, using integral Walsh coefficients ($2^d \hat{f}(S) \in \Z$) and Parseval's identity, I derive exact low-degree ceilings $s(f), \bs(f) \le 9, 14, 20, 26, 34, 42, 52$ for $d = 4,\dots,10$ (finite range): a one-line proof of $B_4 = 9$, strict improvements over Wei (2026) on $B_7$ ($26 < 28$), $B_8$ ($34 < 36$), and $B_9$ ($42 < 46$), and a new ceiling $B_{10} \le 52$, all checked in pure-kernel Lean~4.37.1 without Mathlib, \texttt{sorry}, custom axioms, or \texttt{native\_decide}. Second, via an explicit $\OR_q$ lift and equality gadgets $(\NAE_N)^{\circ t} \circ \OR_m$, I reduce the universal $3/2$ exponent conjecture losslessly to $\Adv^{\pm}_w(f) \ge L_f(w) := \max_{x \in P_f} \sum_i w_i \sqrt{x_i}$ for all full-sensitivity $f$ and all $w > 0$, establish its minimax monomial-coverage dual, and prove a boundary-closed, non-smooth stationary and convex-hull equivalence. Third, I prove $\Adv^+_w(f) \ge L_f(w)$ unconditionally for all odd-arity $\NAE_N$ gates, all symmetric full-sensitivity Boolean functions, all isolated-minimal-zero functions, all weight-$2$-zero functions with $\sum x_i \le 2$, and arbitrary heterogeneous read-once compositions over them. Fourth, I prove the sharp downward-closed ceiling $n \le 2d - 1$ (attained by the cyclic arc family $A_{2d-1}$ with exact degree $d$), supply exact integer-minor signed witnesses certifying $\Adv^{\pm}(A_{2d-1}) > (2d-1)/\sqrt{d}$ on the finite range $d = 3,\dots,8$, and exhaustively certify all $27$ permutation orbits of full-sensitivity functions of degree at most $3$. Fifth, I prove a sharpened $p$-biased Fourier-flow bound, a Bhattacharyya face-coupling inequality, and an additive restriction closure; refute the naive per-bit gap $A^2 - A_0^2 \ge 1$ on $\PAR_m + 0^m$ ($m = 2, 3, 4$) and the single-vertex anchor shortcut on $A_5$ via exact Bareiss certificates (both Lean~4-checked); and catalog $16$ blocked proof routes alongside clearly labeled floating-point SDP diagnostics ($n \le 6$ weighted checks, $F_{10}$ core bound $\Psi(F_{10}) \le 0.981836$, and $\NAE_3^{\circ k}$ flow sweeps for $k = 1,\dots,9$).
+\end{abstract}
+\vspace{-0.4em}
+
+\section{Introduction}
+\label{sec:intro}
+
+The relationship between sensitivity $s(f)$, block sensitivity $\bs(f)$, fractional block sensitivity $\fbs(f)$, polynomial degree $\deg(f)$, and quantum query complexity $Q_E(f)$ sits at the center of Boolean function complexity~\cite{NisanSzegedy1994,BuhrmanDeWolf2002,HKP2011,Tal2013,Huang2019}. Recently, Chiruvella, Kayal, Mittal, Paraashar, and Saurabh~\cite{Chiruvella2026} constructed total Boolean functions attaining $s = \bs = \fbs \ge Q_E^{3/2 - o(1)}$ and established a transfer theorem (their Corollary~7.4) reducing the universal bound $s(F) = O(Q_E(F)^{\alpha})$ to the finite-function inequality $\fbs(f) \le Q_E^{\lim}(f)^{\alpha}$. For exact algorithms, they determine the recursive rate $Q_E^{\lim}(h) = \max\{\deg(h), \Adv^{\pm}(h)\}$, so their Problem~12.3 asks whether the universal exponent $3/2$ holds or can be beaten:
+\begin{equation}
+  s(F) = O(Q_E(F)^{3/2}) \text{ for all total } F
+  \;\Longleftrightarrow\;
+  \fbs(f) \le \max\{\deg(f), \Adv^{\pm}(f)\}^{3/2} \text{ for all total } f.
+  \label{eq:prob123}
+\end{equation}
+
+\paragraph{What this paper proves (and does not claim).}
+I do \emph{not} prove or refute~\eqref{eq:prob123}, nor do I claim a universal bound $s(F) = O(Q_E(F)^{2-\varepsilon})$ for any $\varepsilon > 0$. The contribution is a verified foundation of sharp finite-degree upper bounds, exact structural equivalences, positive-weight theorems covering every tractable symmetric and isolated-zero family, exact negative-weight adversary certificates in the regime where $\Adv^+$ fails, and a precise map of $16$ blocked proof strategies explaining where standard techniques break down:
+
+\begin{itemize}
+  \item \textbf{New low-degree sensitivity ceilings ($B_4$--$B_{10}$, Section~\ref{sec:walsh}).} Exploiting integrality of $2^d \hat{f}(S)$ and Parseval's identity yields exact rational bounds $s(f), \bs(f) \le 9, 14, 20, 26, 34, 42, 52$ for $d = 4,\dots,10$ (Table~\ref{tab:bd}). This gives a one-line proof of $B_4 = 9$, strictly improves the Lean~4 bounds of Wei~\cite{Wei2026} at degrees $7$ ($26 < 28$), $8$ ($34 < 36$), and $9$ ($42 < 46$), and adds $B_{10} \le 52$.
+  \item \textbf{Exact reductions and gap-free stationary duals (Sections~\ref{sec:prelim} and~\ref{sec:weighted}).} A single finite $\OR_q$ lift eliminates $\fbs$ in favor of full sensitivity without losing any constant. Balancing $\deg$ and $\Adv^{\pm}$ reduces~\eqref{eq:prob123} to $\Adv^{\pm}(f) \ge n/\sqrt{\deg(f)}$ on full-sensitivity functions. Equality gadgets $(\NAE_N)^{\circ t} \circ \OR_m$ further prove an exact weighted equivalence $\Adv^{\pm}_w(f) \ge L_f(w)$ for all $w \in \R_{>0}^n$, paired with a minimax monomial-coverage dual and a boundary-closed, non-smooth convex-hull inclusion $B(f) \subseteq C(M)$.
+  \item \textbf{Unconditional positive-weight theorems (Section~\ref{sec:families}).} Even the nonnegative adversary $\Adv^+_w$ satisfies $\Adv^+_w(f) \ge L_f(w)$ for all odd-arity $\NAE_N$ gates, all symmetric full-sensitivity functions (no optimization; $4{,}418{,}606$ split inequalities cross-checked), all isolated-minimal-zero functions, all weight-$2$-zero functions with $\sum_i x_i \le 2$, and arbitrary heterogeneous read-once compositions over them.
+  \item \textbf{Extremal cyclic arcs and degree-three closure (Section~\ref{sec:arcs}).} Every full-sensitivity degree-$d$ function that is downward-closed on $\{x \ne 0^n\}$ satisfies $n \le 2d - 1$, attained exactly by $A_{2d-1}$ with exact degree $d$. Exact integer triangular-factor Gershgorin witnesses certify $\Adv^{\pm}(A_{2d-1}) > (2d-1)/\sqrt{d}$ for $d = 3,\dots,8$ (while $\Adv^+$ already fails at $d = 3$). Exhaustive integer witnesses close every full-sensitivity function of degree at most $3$ ($27$ permutation orbits for $n = 4, 5, 6$).
+  \item \textbf{Quantitative barriers and formal verification (Sections~\ref{sec:barriers} and~\ref{sec:repro}).} I prove a sharpened $p$-biased Fourier-flow bound, a Bhattacharyya face-coupling inequality, an additive restriction closure, and an $\OR$-width counterexample; refute the single-vertex anchor shortcut on $A_5$ and the per-bit gap $A^2 - A_0^2 \ge 1$ on $\PAR_m + 0^m$ ($m = 2, 3, 4$) via exact Bareiss certificates; and catalog $16$ blocked routes. All headline integer/rational certificates are verified in pure-kernel Lean~4.37.1 (zero Mathlib, zero \texttt{sorry}, zero custom axioms, zero \texttt{native\_decide}) and standalone Python scripts.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Fixed-degree sensitivity upper bounds $B_d = \max_{\deg(f) \le d} s(f)$ (my bounds also cap $\bs(f)$) compared with entry~37a of Tao's optimization-problems database~\cite{Tao37a} as of December~26, 2026. The ``Wellens LP relax.'' column lists symmetrization LP relaxation values from Table~1 of Wellens~\cite{Wellens2022} as cited on entry~37a~\cite{Tao37a} (not attained Boolean functions; Proskurin~\cite{Proskurin2021} gives the general analytic upper bound $\bs(f) \le \deg(f)^2/(\sqrt{10}-2)$). Bold entries strictly improve Wei~\cite{Wei2026}. Separate December~2026 claims on entry~37a are listed in the final column for completeness.}
+\label{tab:bd}
+\small
+\begin{tabular}{@{}rrrrp{6.1cm}@{}}
+\toprule
+$d$ & Wellens LP relax.~\cite{Wellens2022} & Wei~\cite{Wei2026} & This work & Other entry~37a results~\cite{Tao37a} \\
+\midrule
+4  & 10 & --- & $\le 9$ & $B_4 = 9$ (Koshta w/ Claude~\cite{Koshta2026}; Kawane~\cite{Kawane2026}, depth-$0$ Farkas) \\
+5  & --- & $\le 14$ & $\le 14$ & $13 \le B_5$~\cite{Wei2026}; $B_5 = 13$ claimed (Wu~\cite{Wu2026}, unrefereed) \\
+6  & --- & $\le 20$ & $\le 20$ & $\bs, s \le 19$ (GPT~6.3~Astra \& Ou~\cite{AO2026}, Kaled~\cite{Kaled2026}, Correia~\cite{Correia2026}, Keene~\cite{Keene2026}) \\
+7  & 29 & $\le 28$ & $\mathbf{\le 26}$ & $B_7 \ge 22$ (entry~37a) \\
+8  & --- & $\le 36$ & $\mathbf{\le 34}$ & --- \\
+9  & --- & $\le 46$ & $\mathbf{\le 42}$ & --- \\
+10 & --- & --- & $\mathbf{\le 52}$ & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Preliminaries and Lossless Reductions}
+\label{sec:prelim}
+
+Let $f : \{0,1\}^n \to \{0,1\}$ be a nonconstant total Boolean function with unique real multilinear expansion $f(x) = \sum_{S \subseteq [n]} c_S \prod_{i \in S} x_i$, degree $\deg(f) = \max\{|S| : c_S \ne 0\}$, and nonzero monomial-support family $\mathcal{M}(f) = \{S \subseteq [n] : c_S \ne 0\}$. Write $s(f, x)$ for pointwise sensitivity, $s(f) = \max_x s(f, x)$, $\bs(f)$ for block sensitivity, and $\fbs(f) = \max_x \fbs(f, x)$ for fractional block sensitivity (the optimum of maximizing $\sum_B y_B$ over $y_B \ge 0$ supported on sensitive blocks $B$ at $x$ with $\sum_{B \ni i} y_B \le 1$ for every $i \in [n]$). A function is \emph{full-sensitive} (at $0^n$) if $f(0^n) = 0$ and $f(e_i) = 1$ for all $i \in [n]$; from any nonconstant function and any maximizer of $s(f)$, complementing inputs and output to place that maximizer at $0^n$ and restricting to its $s(f)$ sensitive coordinates yields a full-sensitive function.
+
+By Lee, Mittal, Reichardt, \v{S}palek, and Szegedy~\cite{LMRSS2011}, for any positive cost vector $w \in \R_{>0}^n$, the weighted general adversary bound $\Adv^{\pm}_w(f)$ admits the primal and filtered-Gram dual characterizations
+\begin{align}
+  \Adv^{\pm}_w(f)
+  &= \max\Bigl\{\|\Gamma\|_2 : \Gamma_{x,y} = 0 \text{ when } f(x)=f(y),\; \|\Gamma \circ D_i\|_2 \le w_i \;\forall i \in [n]\Bigr\} \label{eq:adv-primal} \\
+  &= \min\Bigl\{\max_{x \in \{0,1\}^n} \sum_{i=1}^n w_i M_i[x,x] : M_i \succeq 0,\; \sum_{i : x_i \ne y_i} M_i[x,y] = 1 \text{ whenever } f(x) \ne f(y)\Bigr\}, \label{eq:adv-dual}
+\end{align}
+where $(D_i)_{x,y} = \mathbf{1}[x_i \ne y_i]$ and $\circ$ denotes the Hadamard product. Write $\Adv^{\pm}(f) = \Adv^{\pm}_{\mathbf{1}}(f)$. Restricting $\Gamma$ to entrywise nonnegative matrices (equivalently, requiring $\sum_{i:x_i\ne y_i} M_i[x,y] \ge 1$ in~\eqref{eq:adv-dual}) defines the positive adversary $\Adv^+_w(f) \le \Adv^{\pm}_w(f)$. Write $P_f = \{x \in \R_{\ge 0}^n : \sum_{i \in S} x_i \le 1 \;\forall S \in \mathcal{M}(f)\}$ and
+\begin{equation}
+  L_f(w) := \max_{x \in P_f} \sum_{i=1}^n w_i \sqrt{x_i},
+  \qquad
+  H_f(b) := \max_{S \in \mathcal{M}(f)} \sum_{i \in S} b_i^2,
+  \qquad
+  B(f) := \{u \in \R_{\ge 0}^n : H_f(u) \le 1\}.
+\end{equation}
+
+\begin{theorem}[Finite $\OR_q$ Packing Lift]
+\label{thm:packing-lift}
+Fix any $t \ge 0$ and constant $c > 0$, and let $\Adv \in \{\Adv^{\pm}, \Adv^+\}$. If every full-sensitivity total Boolean function $F$ satisfies $\Adv(F) \ge c\, s(F)^{1/2+t}/\deg(F)^t$, then every nonconstant total Boolean function $f$ satisfies $\Adv(f) \ge c\,\fbs(f)^{1/2+t} / \deg(f)^t$ with the same constant $c$.
+\end{theorem}
+
+\begin{proof}
+Complement inputs and output so that $f(0^n) = 0$ and $b = \fbs(f, 0^n) = \fbs(f)$. Since the fractional packing LP has rational coefficients, write an optimal solution as $m_B / q$ with positive integers $m_B$ and common denominator $q \ge 1$. Create $m = qb$ new input variables $z$, one per copy of each sensitive block $B$. Each original coordinate $i \in [n]$ participates in at most $q$ copies; let $g_i(z)$ be the $\OR$ of the new bits assigned to coordinate $i$ (setting unused slots to $0$), and define $F(z) = f(g_1(z), \dots, g_n(z))$.
+
+Then $F(0^m) = 0$, flipping any single new bit $h$ activates precisely its block $B_h$ so $s(F, 0^m) = m = qb$, and multilinear substitution gives $\deg(F) \le q \deg(f)$. Let $\{u_i(x)\}$ be Gram vectors for a feasible filtered dual of $f$ attaining $\Adv(f)$ (so $M_i[x,y] = \langle u_i(x), u_i(y) \rangle$). For $\OR_q$, set nonnegative scalar amplitudes $\alpha_j(y) = q^{-1/4}$ when $y = 0^q$, and for $y \ne 0^q$ set $\alpha_j(y) = q^{1/4}$ at the single coordinate $j = \min\{\ell : y_\ell = 1\}$ and $0$ elsewhere. Every input has squared-norm cost $\sum_{j=1}^q \alpha_j(y)^2 = \sqrt{q}$. For $y = 0^q$ and $y' \ne 0^q$ with first $1$-bit $j^*$, only coordinate $j^*$ contributes to $\sum_{j:y_j\ne y'_j} \alpha_j(y)\alpha_j(y')$, giving $q^{-1/4} q^{1/4} = 1$. For distinct nonzero $y, y'$, if their first $1$-bits coincide then they agree there and vanish elsewhere, and if their first $1$-bits differ then $\alpha_j(y)\alpha_j(y') = 0$ for every $j$. Thus $\sum_{j:y_j\ne y'_j} \alpha_j(y)\alpha_j(y') = \mathbf{1}[\OR_q(y) \ne \OR_q(y')]$ identically.
+
+For each new bit $h$ belonging to block $B_h$, define
+\[
+  v_h(z) = \bigoplus_{i \in B_h} u_i(g(z)) \cdot \alpha_{\mathrm{slot}(i,h)}\!\bigl(z|_{\text{slots of } i}\bigr).
+\]
+For any $z, z'$ with $F(z) \ne F(z')$, summing $\langle v_h(z), v_h(z') \rangle$ over all $h$ with $z_h \ne z'_h$ factors by outer coordinate $i$ into $\sum_{i : g_i(z) \ne g_i(z')} \langle u_i(g(z)), u_i(g(z')) \rangle = 1$ (and vanishes for $\Adv^{\pm}$ when $g_i(z) = g_i(z')$). Since each slot appears in at most one new bit $h$ per coordinate $i$, the total cost at $z$ is $\sum_i \|u_i(g(z))\|^2 \sum_{\text{slots } j \text{ of } i} \alpha_j^2 \le \sqrt{q}\,\Adv(f)$. Because the inner $\OR_q$ dual equals exactly $1$ on unequal outputs and $0$ on equal outputs, coordinates with $g_i(z) = g_i(z')$ drop out identically, so feasibility of the outer dual $\{u_i\}$ preserves $\Adv^+$ feasibility ($\ge 1$ on unequal outputs) as well. Applying the hypothesis to $F$ yields $\sqrt{q}\,\Adv(f) \ge \Adv(F) \ge c (qb)^{1/2+t} / (q \deg(f))^t$; cancelling $\sqrt{q}$ finishes the proof.
+\end{proof}
+
+\begin{theorem}[Balancing Equivalence]
+\label{thm:balance}
+The universal inequality $\fbs(f) \le \max\{\deg(f), \Adv^{\pm}(f)\}^{3/2}$ holds for all nonconstant total Boolean functions $f$ if and only if $\fbs(f) \le \Adv^{\pm}(f)\sqrt{\deg(f)}$ holds for all such $f$.
+\end{theorem}
+
+\begin{proof}
+The reverse implication is immediate from $\Adv^{\pm}(f)\sqrt{\deg(f)} \le \max\{\deg(f), \Adv^{\pm}(f)\}^{3/2}$. Conversely, fix a nonconstant $f$ normalized so $f(0^n) = 0$ and $\fbs(f, 0^n) = B := \fbs(f)$, and write $D = \deg(f) \ge 1$ and $A = \Adv^{\pm}(f) \ge 1$. For any integer $k \ge 1$, the iterated composition $f^{\circ k}$ satisfies $\deg(f^{\circ k}) = D^k$, $\Adv^{\pm}(f^{\circ k}) = A^k$, and $\fbs(f^{\circ k}) \ge B^k$.
+\begin{itemize}
+  \item If $A > D$, let $G = \OR_m \circ f^{\circ k}$ with $m = \lceil (A/D)^{2k} \rceil$. Then $\deg(G) = m D^k$, $\Adv^{\pm}(G) = \sqrt{m} A^k$, and $\fbs(G) \ge m B^k$, while $\deg(G) / \Adv^{\pm}(G) = \sqrt{m} (D/A)^k \in [1, \sqrt{2}]$.
+  \item If $D > A$, let $G = (\NAE_3)^{\circ r} \circ f^{\circ k}$ with $r = \lceil k \log(D/A) / \log(3/(2\sqrt{2})) \rceil$. Since $\deg(\NAE_3) = 2$, $\Adv^{\pm}(\NAE_3) = 3/\sqrt{2}$, and $\fbs(\NAE_3, 0^3) = 3$, I obtain $\deg(G) = 2^r D^k$, $\Adv^{\pm}(G) = (3/\sqrt{2})^r A^k$, and $\fbs(G) \ge 3^r B^k$, while $\Adv^{\pm}(G)/\deg(G) = (3/(2\sqrt{2}))^r (A/D)^k \in [1, 3/(2\sqrt{2})]$.
+  \item If $A = D$, take $G = f^{\circ k}$ directly.
+\end{itemize}
+In every case,
+\[
+  \max\{\deg(G), \Adv^{\pm}(G)\}^{3/2} \le 2^{3/4}\,\Adv^{\pm}(G)\sqrt{\deg(G)},
+\]
+since $\deg(G)/\Adv^{\pm}(G) \le \sqrt{2} < 2^{3/4}$ when $A > D$, and $(\Adv^{\pm}(G)/\deg(G))^{1/2} \le (3/(2\sqrt{2}))^{1/2} < 2^{3/4}$ when $D > A$. Meanwhile, $\fbs(G)/(\Adv^{\pm}(G)\sqrt{\deg(G)}) \ge (B/(A\sqrt{D}))^k$ because both $\OR_m$ and $\NAE_3$ satisfy $\fbs = \Adv^{\pm}\sqrt{\deg}$ at $0$. Applying the assumed bound to $G$, taking $k$-th roots, and sending $k \to \infty$ gives $B \le A\sqrt{D}$.
+\end{proof}
+
+Combining Theorems~\ref{thm:packing-lift} and~\ref{thm:balance} with~\eqref{eq:prob123} reduces the universal conjecture $s(F) = O(Q_E(F)^{3/2})$ losslessly to proving $\Adv^{\pm}(f) \ge n/\sqrt{\deg(f)}$ for every full-sensitivity total Boolean function $f$.
+
+\section{Low-Degree Sensitivity Ceilings from Integral Walsh Energy}
+\label{sec:walsh}
+
+In the uniform Walsh basis $\chi_S(x) = (-1)^{|x \cap S|}$, any Boolean function $f : \{0,1\}^n \to \{0,1\}$ has Fourier expansion $f(x) = \sum_S \hat{f}(S)\chi_S(x)$. For $0 \le k, j \le n$, let $K(n, k, j) = \binom{n}{k}^{-1} \sum_{i=0}^{\min(j,k)} (-1)^i \binom{j}{i}\binom{n-j}{k-i}$ be the normalized Krawtchouk polynomial (the mean of any fixed weight-$j$ character over Hamming layer $k$).
+
+\begin{theorem}[Integral Walsh-Capacity Criterion]
+\label{thm:walsh-cap}
+Let $1 \le d \le n$, and let $c_1, \dots, c_n \in \Z$ be integer layer weights. Define
+\[
+  M := \max_{1 \le j \le d} \left|\sum_{k=1}^n c_k \bigl(K(n, k, j) - 1\bigr)\right|.
+\]
+If $2^d \bigl(c_1 + \sum_{k=2}^n \min(0, c_k)\bigr) > 2^{2d-2} M$, then every Boolean function $f$ of real degree at most $d$ satisfies $s(f) \le \bs(f) \le n - 1$.
+\end{theorem}
+
+\begin{proof}
+Suppose toward a contradiction that $\bs(f) \ge n$ for some Boolean $f$ of degree at most $d$. At a maximizing input, take $n$ disjoint sensitive blocks and identify each block with a single variable (fixing all outside bits to the maximizer's values). This yields a Boolean function $g$ on $n$ bits with $\deg(g) \le d$ and $s(g) = n$; complementing inputs and output arranges $g(0^n) = 0$ and $g(e_i) = 1$ for all $i \in [n]$.
+
+Write $w_S := 2^d \hat{g}(S)$. Every multilinear monomial $\prod_{i \in T} x_i = \prod_{i \in T} (1 - (-1)^{x_i})/2$ with $|T| \le d$ has integer coefficient in $g$ and expands in the Walsh basis with denominators dividing $2^{|T|}$, hence dividing $2^d$. Therefore $w_S \in \Z$ for every $S$. Since $g^2 = g$, Parseval's identity gives $\sum_S \hat{g}(S)^2 = \E[g] = \hat{g}(\emptyset)$, so
+\[
+  \sum_{S \ne \emptyset} w_S^2 = w_\emptyset (2^d - w_\emptyset) \le 2^{2d-2}.
+\]
+Setting $W_j = \sum_{|S|=j} w_S$ and using the integer inequality $|w| \le w^2$ for all $w \in \Z$,
+\begin{equation}
+  \sum_{j=1}^d |W_j| \le \sum_{S \ne \emptyset} |w_S| \le \sum_{S \ne \emptyset} w_S^2 \le 2^{2d-2}.
+  \label{eq:walsh-budget}
+\end{equation}
+Let $p_k$ be the average of $g$ on Hamming layer $k$, so $p_0 = 0$, $p_1 = 1$, and $0 \le p_k \le 1$. Averaging the Walsh expansion over layer $k$ gives $2^d p_k = \sum_{j=0}^d K(n, k, j) W_j$, and since $K(n, 0, j) = 1$,
+\[
+  2^d \sum_{k=1}^n c_k (p_k - p_0) = \sum_{j=1}^d W_j \sum_{k=1}^n c_k \bigl(K(n, k, j) - 1\bigr).
+\]
+The left-hand side is at least $2^d (c_1 + \sum_{k=2}^n \min(0, c_k))$ because $p_1 = 1$, $p_0 = 0$, and $p_k \in [0, 1]$, while~\eqref{eq:walsh-budget} bounds the right-hand side above by $2^{2d-2} M$, contradicting the hypothesis.
+\end{proof}
+
+\begin{corollary}[Exact Low-Degree Bounds $B_4$--$B_{10}$]
+\label{cor:bd-bounds}
+For every Boolean function $f$ of real degree at most $d \in \{4, \dots, 10\}$,
+\[
+  s(f) \le \bs(f) \le \begin{cases}
+    9 & (d = 4),\\ 14 & (d = 5),\\ 20 & (d = 6),\\ 26 & (d = 7),\\ 34 & (d = 8),\\ 42 & (d = 9),\\ 52 & (d = 10).
+  \end{cases}
+\]
+All seven integer layer-weight certificates pass exact rational verification (\texttt{capacity\_verify.py}) and pure-kernel Lean~4.37.1 checking (\texttt{Capacity.lean}).
+\end{corollary}
+
+Table~\ref{tab:walsh-certs} lists the exact certificates and margins. At degree $4$, the entire proof of $B_4 = 9$ (attained by $\NAE_3 \circ \NAE_3$) reduces to the two weights $c_1 = 200$ and $c_2 = -135$, beating the Parseval budget by $65/64$. As a separate combinatorial check, at $(n, d) = (10, 4)$ the fifth divided difference at $\{0, 1, 2, 5, 8, 10\}$ forces every $2$-set and $8$-set to be $1$ and every $5$-set and the $10$-set to be $0$, whence double-counting positive triples $T$ and quadruples $Q$ inside an $8$-set gives $10T = 280 + 4Q$ and $120 - 4T + Q = 1$, forcing $3Q = 35$, impossible (compare the symmetrization LP~\cite{Proskurin2021,Wellens2022}, which leaves $(10, 4)$ open). The bounds in Corollary~\ref{cor:bd-bounds} are upper bounds only and are not claimed tight for $d \ge 5$; they strictly improve Wei~\cite{Wei2026} on $B_7$, $B_8$, and $B_9$ (Table~\ref{tab:bd}).
+
+\begin{table}[t]
+\centering
+\caption{Exact integer layer-weight certificates verifying Theorem~\ref{thm:walsh-cap} for $d = 4,\dots,10$ (finite range). Every case satisfies $\mu_0 = 0$ and $\mathrm{LHS}/\mathrm{RHS} > 1$ in exact rational arithmetic and pure-kernel Lean~4.37.1.}
+\label{tab:walsh-certs}
+\small
+\begin{tabular}{@{}rr>{\raggedright\arraybackslash}p{10.8cm}@{}}
+\toprule
+$d$ & $B_d$ (excl.\ $n$) & Exact ratio $\mathrm{LHS}/\mathrm{RHS}$ and nonzero $(k : c_k)$ layer weights \\
+\midrule
+4  & $\le 9$ ($10$)  & $65/64$; $(1{:}200,\; 2{:}{-135})$ \\
+5  & $\le 14$ ($15$) & $63069825/54603104$; $(1{:}343359,\; 2{:}{-238636},\; 5{:}2133,\; 13{:}29457,\; 15{:}{-12313})$ \\
+6  & $\le 20$ ($21$) & $435091013/361771264$; $(1{:}1000125,\; 2{:}{-797596},\; 6{:}130442,\; 19{:}{-10096},\; 21{:}971)$ \\
+7  & $\le 26$ ($27$) & $9175275/8640256$; $(1{:}2168775,\; 2{:}{-1717591},\; 6{:}304442,\; 21{:}{-85045},\; 25{:}72047,\; 27{:}{-26314})$ \\
+8  & $\le 34$ ($35$) & $419164716663/376591154944$; $(1{:}5574707,\; 2{:}{-4577719},\; 6{:}1020217,\; 13{:}{-256964},$ $29{:}42601,\; 33{:}{-27638},\; 35{:}8617)$ \\
+9  & $\le 42$ ($43$) & $9556621/9173888$; $(1{:}12153582,\; 2{:}{-9907122},\; 6{:}2176116,\; 13{:}{-589700},$ $30{:}217598,\; 37{:}{-253912},\; 41{:}192795,\; 43{:}{-69366})$ \\
+10 & $\le 52$ ($53$) & $208494667927/183671071552$; $(1{:}28530378,\; 2{:}{-23318793},\; 6{:}5214802,\; 13{:}{-1586659},$ $26{:}486494,\; 40{:}{-334415},\; 47{:}336519,\; 52{:}{-384343},\; 53{:}237871)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Weighted Adversary Equivalence and Stationary Formulations}
+\label{sec:weighted}
+
+Unweighted full-sensitivity inequalities are often rigid under induction because fixing bits introduces unequal effective costs. The next theorem shows that passing to arbitrary positive weights costs nothing.
+
+\begin{theorem}[Weighted Equivalence]
+\label{thm:weighted-equiv}
+The following universal statements are equivalent:
+\begin{enumerate}
+  \item For every full-sensitivity total Boolean function $F$ on $m$ bits, $\Adv^{\pm}(F) \ge m/\sqrt{\deg(F)}$.
+  \item For every full-sensitivity total Boolean function $f$ on $n$ bits and every $w \in \R_{>0}^n$, $\Adv^{\pm}_w(f) \ge L_f(w)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (2)~$\Rightarrow$~(1), set $w = \mathbf{1}$ and $x_i = 1/\deg(F) \in P_F$. For (1)~$\Rightarrow$~(2), fix $f$, $w \in \R_{>0}^n$, and $x \in P_f$. By continuity and mixing with the uniform interior point $(1/\deg(f))\mathbf{1}$, assume $x_i > 0$ for all $i$. Choose $R > 0$ with $R w_i / \sqrt{x_i} \ge 1$ for all $i$. For any odd integer $N \ge 3$, pick integers $t_i \ge 0$ satisfying
+\[
+  \left(\frac{N}{N-1}\right)^{t_i} \le \frac{R w_i}{\sqrt{x_i}} < \left(\frac{N}{N-1}\right)^{t_i + 1}.
+\]
+For any odd $N \ge 3$, $\NAE_N$ has degree $N - 1$ (the two degree-$N$ terms cancel), sensitivity $N$ at $0^N$, and exact adversary $N/\sqrt{N-1}$: the two-row primal on $\{0^N, 1^N\}$ assigning $\sqrt{(N-1)/N}$ to nearest singletons and $1/\sqrt{N(N-1)}$ to their complements matches the two-component filtered dual placing $c = (N-1)^{-1/4}$ on all bits of $0^N$ (component~1) and $1^N$ (component~2), and placing $1/(jc)$ on $1$-bits (component~1) and $1/((N-j)c)$ on $0$-bits (component~2) at each positive input of weight $j$.
+
+For large integer $L$, replace coordinate $i$ of $f$ with the disjoint gadget $G_i = (\NAE_N)^{\circ t_i} \circ \OR_{m_i}$ where $m_i = \lfloor L x_i / (N-1)^{t_i} \rfloor$. Each gadget has degree $D_i = (N-1)^{t_i} m_i \le L x_i$, full sensitivity $S_i = N^{t_i} m_i$ at $0$, and exact adversary $a_i = S_i/\sqrt{D_i} = (N/(N-1))^{t_i}\sqrt{D_i}$. The composed function $F$ is full-sensitive at $0$ with arity $\sum_i S_i$. Because the blocks are disjoint, products of highest-degree monomials from distinct outer supports cannot cancel, so $\deg(F) = \max_{S \in \mathcal{M}(f)} \sum_{i \in S} D_i \le L$. Tensoring a filtered dual for $f$ of cost $\Adv^{\pm}_a(f)$ with the exact inner duals yields $\Adv^{\pm}(F) \le \Adv^{\pm}_a(f)$. Applying~(1) gives $\Adv^{\pm}_a(f) \ge \sum_i S_i / \sqrt{L}$. Dividing by $R\sqrt{L}$ and taking $L \to \infty$ sends the rescaled costs to $(N/(N-1))^{t_i}\sqrt{x_i}/R \le w_i$ and the right-hand side to $\sum_i w_i \sqrt{x_i}$. Sending odd $N \to \infty$ drives the rescaled costs to $w_i$, completing the proof by monotonicity and positive homogeneity of $\Adv^{\pm}_w(f)$.
+\end{proof}
+
+\begin{theorem}[Minimax Monomial-Coverage Dual]
+\label{thm:coverage-dual}
+For every full-sensitivity $f : \{0,1\}^n \to \{0,1\}$ and every $w \in \R_{>0}^n$,
+\[
+  L_f(w)^2 = \min_{\mu \in \Delta(\mathcal{M}(f))} \sum_{i=1}^n \frac{w_i^2}{\Pr_{S \sim \mu}[i \in S]}.
+\]
+\end{theorem}
+
+\begin{proof}
+Write $p_i = \Pr_{S \sim \mu}[i \in S]$. For any $x \in P_f$, Cauchy--Schwarz yields
+$(\sum_i w_i \sqrt{x_i})^2 \le (\sum_i w_i^2 / p_i)(\sum_i p_i x_i) \le \sum_i w_i^2 / p_i$.
+Conversely, the maximizer $x^* \in P_f$ has all entries strictly positive (mixing slightly with the uniform interior point increases $\sqrt{x_i}$ with infinite slope at $0$).
+KKT optimality gives multipliers $\lambda_S \ge 0$ on active constraints $S \in \mathcal{M}(f)$ satisfying $w_i / (2\sqrt{x_i^*}) = \sum_{S \ni i} \lambda_S$. Multiplying by $x_i^*$ and summing gives $\sum_S \lambda_S = L_f(w)/2$, so $\mu_S = 2\lambda_S / L_f(w)$ achieves equality.
+\end{proof}
+
+\begin{proposition}[Refutation of the Single-Vertex Anchor Formula]
+\label{prop:anchor}
+Given a feasible filtered dual $\{M_i\}$ of cost $t$ at weight $w$, the candidate coverage vector $p_i = w_i / (t M_i[0^n, 0^n])$ need not lie in the monomial-incidence polytope $\{\Pr_{S \sim \mu}[i \in S] : \mu \in \Delta(\mathcal{M}(f))\}$. Specifically, on the $5$-bit cyclic arc function $A_5$ (Section~\ref{sec:arcs}) with weights $w = (2.405, 3.286, 1.317, 2.305, 0.749)$, an exact integer Gram dual gives $\frac{1}{3}\sum_{i=1}^5 p_i > 51/50 = 1.02$, contradicting feasibility of $x_i = 1/3 \in P_{A_5}$, even though the true inequality holds: the monomial distribution $(189, 407, 404)/1000$ on masks $\{13, 14, 19\}$ certifies $L_{A_5}(w) < 6.03$, while an exact signed primal witness certifies $\Adv^{\pm}_w(A_5) \in (6.12, 6.13)$.
+\end{proposition}
+
+All five dual Gram matrices, all five diagonally rescaled primal mask matrices, the degree-$3$ M\"obius check, the ratio $> 51/50$, and the $L_{A_5}(w) < 6.03 < 6.12 < \Adv^{\pm}_w(A_5) < 6.13$ bounds are verified by exact Bareiss elimination in \texttt{certificates/anchor\_verify.py} and pure-kernel Lean~4.37.1 (\texttt{Anchor.lean}; all five primal $32\times 32$ mask matrices in \texttt{AnchorPrimal.lean} are also kernel-verified).
+
+\begin{theorem}[Boundary Closure, Non-Smooth Stationarity, and Convex-Hull Equivalence]
+\label{thm:stationary}
+For a full-sensitivity $f : \{0,1\}^n \to \{0,1\}$ with $f(0^n) = 0$, write $F(w) = \Adv^{\pm}_w(f)$, $L(w) = L_f(w)$, and $H(b) = H_f(b)$.
+\begin{enumerate}
+  \item \textbf{Boundary closure:} If $w \in \R_{\ge 0}^n \setminus \{0\}$ has support $U \subsetneq [n]$, then $F(w) \ge \Adv^{\pm}_{w_U}(f|_{x_{\bar{U}}=0})$ and $L(w) \le L_{f|_{x_{\bar{U}}=0}}(w_U)$, where $f|_{x_{\bar{U}}=0}$ remains full-sensitive on $|U| < n$ bits. Thus a minimal-arity counterexample to $F \ge L$ attains its maximum of $L/F$ strictly inside $\R_{>0}^n$ (on the simplex $\sum_i w_i = 1$).
+  \item \textbf{Non-smooth interior criterion:} At any interior local maximum $w^* \in \R_{>0}^n$ of $L/F$, the unique strictly positive maximizer $x^*$ of $L(w^*)$ defines $g = (F(w^*)/L(w^*))\sqrt{x^*}$, which satisfies $F(w^* + h) \ge F(w^*) + g \cdot h + o(\|h\|)$ (hence belongs to the Clarke subdifferential of $F$ without requiring differentiability) and $H(g) = (F(w^*)/L(w^*))^2$.
+  \item \textbf{Weight-free convex-hull equivalence:} For any feasible dual $M$ of cost $t > 0$ at $w \in \R_{>0}^n$ with per-input cost vectors $d(z) = (M_i[z,z])_{i=1}^n$, set $C(M) = \conv\{d(z) : z \in \{0,1\}^n\} - \R_{\ge 0}^n$. Every nonnegative vector $g$ with $w \cdot g = t$ satisfies $H(g) \ge (t/L(w))^2$. Consequently, $F(w) \ge L(w)$ for all $w \in \R_{>0}^n$ if and only if for every $w \in \R_{>0}^n$ there exists an optimal dual $M$ at $w$ (cost $t = F(w)$) such that $B(f) \subseteq C(M)$ (equivalently, every feasible dual $M$ satisfies $B(f) \subseteq C(M)$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Zero query costs outside $U$ force any feasible adversary matrix to vanish between inputs differing on $\bar{U}$, so $F(w) = \max_a \Adv^{\pm}_{w_U}(f|_{x_{\bar{U}}=a}) \ge \Adv^{\pm}_{w_U}(f|_{x_{\bar{U}}=0})$. Restricting $\bar{U}$ to $0$ preserves full sensitivity and can only remove or preserve monomials, giving $P_f|_{U} \subseteq P_{f_0}$ and $L(w) \le L_{f_0}(w_U)$.
+(2) Because $F$ is locally Lipschitz, positively homogeneous, and coordinatewise nondecreasing, $F - (F(w^*)/L(w^*))L$ attains a local minimum at $w^*$. Strict concavity of $\sum_i w_i \sqrt{x_i}$ yields a unique strictly positive maximizer $x^*$ with $H(\sqrt{x^*}) = 1$, and the envelope theorem gives $\nabla L(w^*) = \sqrt{x^*}$. Thus $F(w^*+h) - F(w^*) \ge (F(w^*)/L(w^*))(L(w^*+h) - L(w^*)) = g \cdot h + o(\|h\|)$, and $H(g) = (F(w^*)/L(w^*))^2 H(\sqrt{x^*}) = (F(w^*)/L(w^*))^2$.
+(3) For any $g \ge 0$ with $w \cdot g = t > 0$, $g/\sqrt{H(g)} \in B(f)$, so $t = w \cdot g \le \sqrt{H(g)}\, L(w)$. Because $C(M)$ is closed, convex, and downward closed, $B(f) \subseteq C(M)$ holds iff every positive linear functional satisfies $\max_{u \in B(f)} w' \cdot u \le \max_{v \in C(M)} w' \cdot v$, i.e., $L(w') \le \max_z w' \cdot d(z)$ for all $w' \in \R_{>0}^n$; the reverse implication applies this to an optimal dual at $w$ and uses $w \cdot d(z) \le t$.
+\end{proof}
+
+\section{Unconditional Weighted Theorems for Structural Families}
+\label{sec:families}
+
+Remarkably, across every broad structural family where I have an analytic proof, the \emph{positive} weighted adversary $\Adv^+_w(f)$ already meets $L_f(w)$.
+
+\begin{theorem}[All $\NAE_N$ Gates and Heterogeneous Read-Once Trees]
+\label{thm:nae-all}
+For every $N \ge 2$ and every $w \in \R_{>0}^N$, $\Adv^+_w(\NAE_N) \ge L_{\NAE_N}(w)$, and likewise $\Adv^+_w(\OR_N) \ge L_{\OR_N}(w)$ and $\Adv^+_w(\PAR_N) \ge L_{\PAR_N}(w)$. Consequently, every heterogeneous read-once tree built from $\NAE$, $\OR$, and $\PAR$ gates on disjoint blocks satisfies $\Adv^+_w(f) \ge L_f(w)$ (and hence $\Adv^+(F) \ge |F|/\sqrt{\deg(F)}$).
+\end{theorem}
+
+\begin{proof}
+For $\OR_N$, $P_f = \{\sum x_i \le 1\}$ and the star at $0^N$ gives $\|w\|_2 \ge L_f(w)$ by Cauchy--Schwarz. For $\PAR_N$ (and even $\NAE_N$), $\deg = N$, so $P_f = \{\sum x_i \le 1\}$; the star handles even $\NAE_N$, and the Hamming-edge matrix with weight $w_i$ on coordinate $i$ gives $\sum_i w_i \ge L_{\PAR_N}(w)$.
+
+For odd $N \ge 3$, the monomial constraints of $\NAE_N$ are precisely $\sum_{i \ne j} x_i \le 1$ for all $j \in [N]$. Set $Q = \sum_i w_i^2$, $c = \min_i w_i$, $B = \min(c, \sqrt{Q/(N(N-1))})$, $t = B/\sqrt{Q - NB^2}$, $u_i = \sqrt{(1+t^2)(w_i^2 - B^2)}$, and $v_i = t\sqrt{w_i^2 - B^2}$. Note $\sum_i v_i^2 = B^2$. Form the two-row nonnegative matrix indexed by $\{0^N, 1^N\}$ assigning $u_i$ to nearest singletons and $v_i$ to their complements (swapped between rows). The query mask $i$ has squared norm $u_i^2 + \sum_{j \ne i} v_j^2 = (1+t^2)(w_i^2-B^2) + t^2(Q - NB^2 - (w_i^2 - B^2)) = w_i^2$ exactly. Testing the unit row vector $\frac{1}{\sqrt{2}}(\mathbf{1}_{0^N} + \mathbf{1}_{1^N})$ puts $(u_i + v_i)/\sqrt{2}$ on both columns $e_i$ and $1^N - e_i$, yielding squared norm $\sum_{i=1}^N (u_i + v_i)^2 = (\sqrt{1+t^2} + t)^2(Q - NB^2) = (\sqrt{Q - (N-1)B^2} + B)^2$, so $\Adv^+_w(\NAE_N) \ge \sqrt{Q - (N-1)B^2} + B$.
+
+If $B < c$, this equals $\sqrt{NQ/(N-1)} \ge L_{\NAE_N}(w)$ by Cauchy--Schwarz and $\sum x_i \le N/(N-1)$. If $B = c$, assign the smallest $x_i$ (at most $1/(N-1)$) to a coordinate of cost $c$; the remaining entries sum to at most $1$, giving $L_{\NAE_N}(w) \le \sqrt{Q - c^2} + c/\sqrt{N-1}$. Since $Q \ge N(N-1)c^2$,
+\[
+  \sqrt{Q - c^2} - \sqrt{Q - (N-1)c^2}
+  = \frac{(N-2)c^2}{\sqrt{Q - c^2} + \sqrt{Q - (N-1)c^2}}
+  \le \frac{(N-2)c}{2(N-1)}
+  \le c\!\left(1 - \frac{1}{\sqrt{N-1}}\right),
+\]
+using $\sqrt{Q - (N-1)c^2} = (N-1)c$ at the lower endpoint $Q = N(N-1)c^2$ (and $\sqrt{Q-c^2} \ge (N-1)c$). Disjoint-block composition preserves $\Adv^+_w(f) \ge L_f(w)$: if outer gate $f$ has child gates $g_i$ with $\Adv^+_{w^{(i)}}(g_i) \ge L_{g_i}(w^{(i)})$, then for any $x \in P_{f \circ (g_i)}$, setting $X_i = \max_{S \in \mathcal{M}(g_i)} \sum_{j \in S} x_{i,j}$ puts $X \in P_f$, and letting $a_i = \Adv^+_{w^{(i)}}(g_i) \ge L_{g_i}(w^{(i)})$ gives $\sum_j w_{i,j}\sqrt{x_{i,j}} \le a_i \sqrt{X_i}$ (trivially $0 \le 0$ when $X_i = 0$ since each $g_i$ is full-sensitive, and by rescaling $x_i / X_i \in P_{g_i}$ when $X_i > 0$), yielding $\Adv^+_w(f \circ (g_i)) \ge \Adv^+_a(f) \ge L_f(a) \ge \sum_i a_i \sqrt{X_i} \ge \sum_{i,j} w_{i,j}\sqrt{x_{i,j}}$.
+\end{proof}
+
+\begin{theorem}[All Symmetric Full-Sensitivity Boolean Functions]
+\label{thm:symmetric}
+For every total symmetric Boolean function $f : \{0,1\}^n \to \{0,1\}$ with $f(0^n) = 0$ and $f(e_i) = 1$ for all $i \in [n]$, and every $w \in \R_{>0}^n$, $\Adv^+_w(f) \ge L_f(w)$. The same holds for arbitrary heterogeneous read-once trees of symmetric full-sensitivity gates (with sensitivity at $0^n$, or equivalently at $1^n$ after complementing inputs).
+\end{theorem}
+
+\begin{proof}
+Write $p(k)$ for the common value of $f$ on Hamming layer $k$, a univariate polynomial of degree $d = \deg(f)$. Every $d$-subset is a nonzero monomial support, so $P_f = \{x \ge 0 : \sum_{i \in S} x_i \le 1\;\forall |S|=d\}$. Put $W = \sum_i w_i$ and $Q = \sum_i w_i^2$. If $d = n$, the star at $0^n$ suffices.
+
+\emph{Step 1 (Degree lower bound $2d \ge n+2$ for $d \ge 3$).} The polynomial $R(t) = (2p(t)-1)^2 - 1$ has degree $2d$ and the $n+1$ distinct roots $0, \dots, n$. Equality $2d = n+1$ forces $R(t) = c\prod_{i=0}^n (t - i)$ with $c > 0$. By Rolle's theorem, $R' = 4(2p-1)p'$ has $2d-1$ distinct real roots, one in each open gap $(i, i+1)$. Since $\deg(p') \le d-1$, the factor $2p-1$ must carry $d$ distinct real roots, all where $R = -1$, so every local minimum of $R$ in the $d$ negative intervals equals $-1$. Yet for $0 < t < 1$ and $n \ge 5$, $R(t+2)/R(t) = (t+1)(t+2)/[(n-t-1)(n-t)] < 1$, contradicting equal minima in the first and second negative intervals ($t \in (0, 1)$ and $t + 2 \in (2, 3)$). For $d = 2$, $n \le 3$, covered by the star and $\NAE_3$.
+
+\emph{Step 2 (Heavy/tail upper bound).} Assume $d < n$ and sort $w$ in decreasing order. Choose $\tau > 0$ uniquely so that $\sum_i \min(w_i, \tau) = d\tau$ (dividing by $\tau$ decreases continuously from $n$ to $0$). Put $H = \{i : w_i > \tau\}$ with $h = |H| < d$, $T = [n] \setminus H$ with $m = n - h$, $p_0 = d - h \ge 1$, and $q = n - d$, so $m = p_0 + q$, $\sum_{i \in T} w_i = p_0\tau$, and $q \le p_0 + h - 2$ for $d \ge 3$. Ordering any $x \in P_f$ to match $w$, $\sum_{i \in T} w_i x_i \le \tau(1 - \sum_{i \in H} x_i)$, and two applications of Cauchy--Schwarz give
+\begin{equation}
+  L_f(w)^2 \le Q_H + p_0 \tau^2, \qquad Q_H := \sum_{i \in H} w_i^2.
+  \label{eq:sym-cap}
+\end{equation}
+
+\emph{Step 3 (Incidence estimates).} On $m'$ coordinates with positive weights $a_i$, let $J_j$ be the incidence matrix from $(j-1)$-sets to $j$-sets with entry $a_i$ for adding bit $i$. It is feasible for $\Adv^+_a$ whenever layers $j-1$ and $j$ have opposite outputs, and $\|J_j\| = \|J_{m'-j+1}\|$ by complementation. Testing uniform unit vectors gives
+\begin{equation}
+  \|J_j\|^2 \ge \frac{j(m'-j+1)(\sum_i a_i)^2}{m'^2}.
+  \label{eq:sym-unif}
+\end{equation}
+For $j \ge 2$, let $e_\ell$ be the $\ell$-th elementary symmetric polynomial of $\{a_i^{-2}\}$. Testing $v(B) = \prod_{i \in B} a_i^{-1}$ on $(j-1)$-sets (squared norm $e_{j-1}$) gives diagonal contribution $(\sum a_i^2)e_{j-1} - (m'-j+2)e_{j-2}$ and cross terms $(m'-j+2)(m'-j+1)e_{j-2}$, hence
+\begin{equation}
+  \|J_j\|^2 \ge \sum_i a_i^2 + (m'-j)(m'-j+2)\frac{e_{j-2}}{e_{j-1}} \ge \sum_i a_i^2 + (m'-j)(j-1)(\min_i a_i)^2.
+  \label{eq:sym-recip}
+\end{equation}
+For a partition into $H, T$ and $s, r \ge 0$ with $s + r = j - 1$, tensoring right singular vectors on sets taking $s$ elements from $H$ and $r$ from $T$ yields orthogonal output blocks, giving
+\begin{equation}
+  \|J_j\|^2 \ge \|J^H_{s+1}\|^2 + \|J^T_{r+1}\|^2,
+  \label{eq:sym-split}
+\end{equation}
+with a full block contributing $0$ and an empty block contributing the star norm.
+
+\emph{Step 4 (First nonempty zero layer $k$).} No zero layer is $\OR_n$; $k = n$ is $\NAE_n$ (Theorem~\ref{thm:nae-all}).
+\begin{itemize}
+  \item $k = 2$: Rows $\{0^n\} \cup \binom{[n]}{2}$ and columns $\binom{[n]}{1}$ give column Gram matrix $QI + 2ww^\top - 2\operatorname{diag}(w_i^2)$. With $r = \sum x_i \le n/d \le 2$, testing $v_i = \sqrt{x_i/r}$ gives Rayleigh quotient minus $(w \cdot \sqrt{x})^2$ equal to $\sum_i w_i^2(1-x_i) + 2(2/r - 1)\sum_{i<j} w_i w_j \sqrt{x_i x_j} \ge 0$.
+  \item $k = n - 1$: Necessarily $d \ge n - 1$ (otherwise $p$ matches the degree-$(k-1)$ interpolant of $\OR$, giving $p(k) = 1 - (-1)^{k-1}$, forcing $k$ odd and $p(k+1) = 1 - k$, impossible). For $d = n - 1 \ge 3$, $J_{n-1}$ shares the norm of $J_2$, with column Gram $QI + ww^\top - 2\operatorname{diag}(w_i^2)$. Putting $D = p_0\tau^2 - Q_T \ge 0$, it suffices to show $\sum_i w_i^2 / (D + 2w_i^2) \ge 1$. Since $m = p_0 + 1$ and $Q_T \ge p_0^2\tau^2/m$, I have $D \le \tau^2$; each heavy term is at least $1/3$, and Cauchy--Schwarz bounds the tail sum below by $p_0^2\tau^2/(mD + 2Q_T) \ge p_0/3$, giving total at least $d/3 \ge 1$.
+  \item $3 \le k \le n - 2$: Use $J_j$ with $j = \min(k, n-k+1)$, so $3 \le j \le (n+1)/2$. Checking finite differences gives $d = 5$ for $n = 5$ ($p(5)-5p(4)-5 \ne 0$), $d \ge 5$ for $n = 6$ ($p(5)-5p(4)-5$ for $k=3$; $p(5)+5$ for $k=4$), and $d \ge 6$ for $n = 7$ ($p(6)-6p(5)+15p(4)+9$, $p(6)-6p(5)-11$, $p(6)+4$ for $k=3,4,5$).
+  \begin{itemize}
+    \item If $h \le 2$, pick $s = 0, r = j - 1$ in~\eqref{eq:sym-split}. By~\eqref{eq:sym-unif}, the tail contributes at least $j(m-j+1)p_0^2\tau^2/m^2$. For $n \ge 8$, $3 \le j \le m - 2$, $m \ge 6$, and $p_0 \ge m/2$ give $j(m-j+1)p_0 \ge 3(m-2)p_0 \ge m^2$. For $n \in \{6,7\}$, $d \ge n-1$ gives $2 \le j \le m-1$, $m \ge 4$, and $p_0 \ge m-1$, so $j(m-j+1)p_0 \ge 2(m-1)p_0 \ge m^2$.
+    \item If $h \ge 3$ and $h - 2 \ge p_0$, pick $1 \le s \le h - 2$ and $0 \le r \le m$ with $s + r = j - 1$ (since $1 \le j - 1 \le n - 2$). By~\eqref{eq:sym-recip}, the heavy block alone yields $Q_H + (h-2)\tau^2 \ge Q_H + p_0\tau^2$.
+    \item If $h \ge 3$ and $h - 2 < p_0$, then $p_0 \ge 2$, $m \ge 3$, and $2 \le j - 1 \le n - 4$. Pick $1 \le s \le h - 2$ and $1 \le r \le m - 2$ with $s + r = j - 1$. Inequalities~\eqref{eq:sym-unif}--\eqref{eq:sym-split} give $\|J_j\|^2 \ge Q_H + [h - 2 + 2(m-1)p_0^2/m^2]\tau^2$. The bracket minus $p_0$ equals
+    \[
+      h - 2 + \frac{(p_0 - q)p_0}{m} - \frac{2p_0^2}{m^2}.
+    \]
+    If $q < p_0$, then $h - 2 \ge 1$ and $p_0 - q \ge 1$ yield at least $1 + p_0/m - 2p_0^2/m^2 = (1 - p_0/m)(1 + 2p_0/m) \ge 0$. If $q \ge p_0$, writing $h - 2 = (h-2)(p_0+q)/m$ and using $h - 2 \ge q - p_0$ yields at least $(h-2)q/m - 2p_0^2/m^2 = [(h-2)q(p_0+q) - 2p_0^2]/m^2 \ge 0$.
+  \end{itemize}
+\end{itemize}
+Every matrix constructed is entrywise nonnegative, establishing~\eqref{eq:sym-cap} and completing the proof.
+\end{proof}
+
+As an independent sanity check, \texttt{certificates/symmetric\_check.py} replays all $4{,}418{,}606$ split tuples for $n \le 100$, all finite differences for $n \in \{5, 6, 7\}$, and the reciprocal identity~\eqref{eq:sym-recip} in exact rational arithmetic.
+
+\begin{theorem}[Isolated Minimal Zeros]
+\label{thm:isolated}
+Let $f : \{0,1\}^n \to \{0,1\}$ satisfy $f(0^n) = 0$ and $f(e_i) = 1$ for all $i \in [n]$. Suppose $T \subseteq [n]$ is an inclusion-minimal nonempty zero ($|T| \ge 2$) such that (i) $f(T \cup \{j\}) = 1$ for every $j \notin T$, and (ii) for every $i \in T$, $[n] \setminus \{i\}$ is contained in some $S \in \mathcal{M}(f)$. Then $\Adv^+_w(f) \ge L_f(w)$ for every $w \in \R_{>0}^n$.
+\end{theorem}
+
+\begin{proof}
+Construct a nonnegative two-row adversary matrix indexed by $\{0^n, T\}$. On columns inside $T$, insert the weighted two-row $\NAE_T$ matrix from Theorem~\ref{thm:nae-all} (for $|T| = 2$, use the two-row $\mathrm{XOR}$ matrix with rows $(w_1, w_2)$ and $(w_2, w_1)$). For each outside coordinate $j \notin T$, append positive columns $\{j\}$ and $T \cup \{j\}$, each with a single entry $w_j$ in its adjacent row. Queries inside $T$ see only the interior block; each outside query $j$ sees two entries $w_j$ in disjoint rows and columns. Thus the matrix is feasible for $\Adv^+_w(f)$, and its row Gram adds $\|w_{\mathrm{out}}\|_2^2 I$, giving $\Adv^+_w(f) \ge \sqrt{L_{\mathrm{relax}}(w_T)^2 + \|w_{\mathrm{out}}\|_2^2}$, where $L_{\mathrm{relax}}$ optimizes over $\{x_T \ge 0 : \sum_{i \in T \setminus \{k\}} x_i \le 1\;\forall k \in T\}$. Notice the algebraic bound of Theorem~\ref{thm:nae-all} applies to these relaxed constraints for every $|T| \ge 3$ regardless of parity (and $|T| = 2$ gives $w_1 + w_2$). For any $x \in P_f$, set $z = \sum_{j \notin T} x_j \in [0, 1]$; hypothesis~(ii) gives $\sum_{i \in T \setminus \{k\}} x_i \le 1 - z$ for every $k \in T$, so Cauchy--Schwarz yields $w \cdot \sqrt{x} \le \sqrt{1-z}\, L_{\mathrm{relax}}(w_T) + \sqrt{z}\, \|w_{\mathrm{out}}\|_2 \le \sqrt{L_{\mathrm{relax}}(w_T)^2 + \|w_{\mathrm{out}}\|_2^2} \le \Adv^+_w(f)$.
+\end{proof}
+
+\begin{corollary}[Weight-$2$-Zero Subclass]
+\label{cor:wt2-zero}
+Let $f : \{0,1\}^n \to \{0,1\}$ satisfy $f(0^n) = 0$, $f(e_i) = 1$ for all $i \in [n]$, $f(x) = 0$ whenever $|x| = 2$, and $\sum_{i=1}^n x_i \le 2$ for every $x \in P_f$ (in particular, every symmetric full-sensitivity function with $f(0) = 0$, $f(1) = 1$, $f(2) = 0$). Then $\Adv^+_w(f) \ge L_f(w)$ for all $w \in \R_{>0}^n$.
+\end{corollary}
+
+\begin{proof}
+The $k = 2$ matrix of Theorem~\ref{thm:symmetric} uses only $0^n$, all weight-$2$ zeros, all singletons, and $r = \sum_i x_i \le 2$, so the identical Rayleigh-quotient computation applies verbatim.
+\end{proof}
+
+\section{Extremal Cyclic Arcs and Degree-Three Classification}
+\label{sec:arcs}
+
+For $d \ge 2$ and $n = 2d - 1$, let $C_0, \dots, C_{n-1}$ be the cyclic intervals of length $d$ in $\Z_n$, and define the cyclic arc function $A_{2d-1} : \{0,1\}^n \to \{0,1\}$ by $A_{2d-1}(x) = 1$ iff $x \ne 0^n$ and $\supp(x) \subseteq C_r$ for some $r$.
+
+\begin{theorem}[Downward-Closed Ceiling and Exact Degree of $A_{2d-1}$]
+\label{thm:dc-ceiling}
+Let $f : \{0,1\}^n \to \{0,1\}$ be full-sensitive at $0^n$ with $\deg(f) = d$, and suppose $f$ is downward-closed on $\{x \ne 0^n\}$ (i.e., $f(x) = 1$ and $0^n \ne y \subsetneq x$ imply $f(y) = 1$). Then $n \le 2d - 1$, and $A_{2d-1}$ attains $n = 2d - 1$ with exact degree $\deg(A_{2d-1}) = d$ and exactly $2d - 1$ top-degree monomials for every $d \ge 2$.
+\end{theorem}
+
+\begin{proof}
+If $f(x) = 1$ for some $|x| = m \ge d + 1$, downward-closure on $\{y \ne 0^n\}$ and $f(0^n) = 0$ force the restriction $f|_{\supp(x)}$ to equal $\OR_m$, implying $\deg(f) \ge m > d$, a contradiction. Thus $f(x) = 0$ for all $|x| \ge d + 1$. The symmetrized polynomial $p(t) = \E_{|x|=t}[f(x)]$ has degree at most $d$, satisfies $p(1) = 1$ (so $p \not\equiv 0$), and vanishes at $0, d+1, d+2, \dots, n$. Counting roots gives $1 + (n - d) \le d$, i.e., $n \le 2d - 1$.
+
+For $A_{2d-1}$, any nonempty valid set $S$ with minimal cyclic-arc span $L \le d$ lies in a contiguous block of $k = d - L + 1 \le d < n$ arcs $C_r, \dots, C_{r+k-1}$, and therefore in exactly $k - 1$ consecutive intersections $C_j \cap C_{j+1}$. Invalid sets lie in none; $S = \emptyset$ lies in all $n$ arcs and all $n$ intersections. Hence, for every $x \in \{0,1\}^n$,
+\[
+  A_{2d-1}(x) = \sum_{r=0}^{n-1} \prod_{i \notin C_r} (1 - x_i) - \sum_{r=0}^{n-1} \prod_{i \notin C_r \cap C_{r+1}} (1 - x_i).
+\]
+Each term in the first sum has degree $n - d = d - 1$. In the second sum, the $2d - 1$ complement sets $[n] \setminus (C_r \cap C_{r+1})$ are distinct cyclic $d$-arcs, each contributing $(-1)^{d+1}\prod_{i \in [n]\setminus(C_r\cap C_{r+1})} x_i$. Thus $\deg(A_{2d-1}) = d$ with exactly $2d - 1$ top-degree terms.
+\end{proof}
+
+\begin{theorem}[Exact Signed Witnesses for $A_{2d-1}$, $d = 3,\dots,8$]
+\label{thm:arc-certs}
+For every $d \in \{3, \dots, 8\}$, $\Adv^{\pm}(A_{2d-1}) > (2d-1)/\sqrt{d}$ strictly; \texttt{verify.py} certifies all six cases via exact integer matrices and Gershgorin bounds (Table~\ref{tab:lean} lists Lean~4.37.1 coverage).
+\end{theorem}
+
+On rows $\{0^n\} \cup \{\text{invalid } 3\text{-sets}\}$ and columns $\{\text{valid } 1\text{-, }2\text{-, }3\text{-sets}\}$, each matrix $B$ is dihedral-equivariant with scale $Q = 10^9$. Set $H = Q + 5000$ and $\mathrm{limit} = Q + 10000$. Integer triangular factorization $L$ of $H^2 I - F F^\top$ on the two bit-$0$ blocks $F$ gives symmetric residuals $E = H^2 I - F F^\top - L L^\top$. Since $\|E\|_2 \le \max_i \sum_j |E_{ij}|$ by Gershgorin's theorem, verifying $H^2 + \max_i \sum_j |E_{ij}| \le \mathrm{limit}^2$ certifies $\|F\|_2 \le \mathrm{limit}$, and cyclic symmetry extends this bound to every coordinate mask. An integer trial vector $v$ satisfies $d\|Bv\|_2^2 > n^2\,\mathrm{limit}^2 \|v\|_2^2$, yielding Table~\ref{tab:arcs}.
+
+\begin{table}[t]
+\centering
+\caption{Exact integer-minor signed adversary lower bounds for $A_{2d-1}$ ($d = 3,\dots,8$, finite range), strictly exceeding $(2d-1)/\sqrt{d}$. The positive adversary $\Adv^+$ already fails at $d = 3$ ($\Adv^+(A_5) \approx 2.8519 < 2.8868$, floating-point SDP).}
+\label{tab:arcs}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$d$ & $n$ & Rows & Cols & Certified lower endpoint & Threshold $n/\sqrt{d}$ \\
+\midrule
+3 & 5  & 6   & 20  & $2.91276654$ & $2.88675135$ \\
+4 & 7  & 15  & 49  & $3.51704288$ & $3.50000000$ \\
+5 & 9  & 31  & 99  & $4.03483446$ & $4.02492236$ \\
+6 & 11 & 56  & 176 & $4.49204583$ & $4.49073120$ \\
+7 & 13 & 92  & 286 & $4.92542771$ & $4.91353815$ \\
+8 & 15 & 141 & 435 & $5.31155871$ & $5.30330086$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Complete Degree-$\le 3$ Full-Sensitivity Classification]
+\label{thm:deg3}
+Every full-sensitivity total Boolean function $f : \{0,1\}^n \to \{0,1\}$ with $\deg(f) = d \le 3$ satisfies $\Adv^{\pm}(f) \ge n/\sqrt{d}$.
+\end{theorem}
+
+\begin{proof}
+For $d = 1$, $n = 1$. For $d = 2$, every pair coefficient is $-1$ or $-2$; nonnegativity on triples forces all pair coefficients to $-1$, making all triples $0$ and ruling out $n \ge 4$ (a quadruple evaluates to $-2$). Thus $n \le 3$, closed by the star and $\NAE_3$. For $d = 3$, the layer average is $p(k) = k - a\binom{k}{2} + b\binom{k}{3}$ with $a \ge 1$. For $n \ge 4$, $p(4) \ge 0$ implies $b \ge 3a/2 - 1$. If $n \ge 7$, $p(7) \ge \frac{63}{2}a - 28 \ge 7/2$, impossible. At $n = 6$, $p(6) \le 1$ forces $15a - 14 \le 1$, so $a = 1$ and $b = 1/2$ (all pairs positive, exactly $10$ triples positive). For $n \in \{4, 5, 6\}$, \texttt{certificates/degree\_verify.py} independently reconstructs all Boolean truth tables from layers $1$--$3$ and certifies every permutation orbit by the integer triangular-factor Gershgorin check: $n = 4$ ($165$ labeled, $16$ orbits, min endpoint $2.31700561 > 4/\sqrt{3}$), $n = 5$ ($427$ labeled, $10$ orbits, min $2.89560638 > 5/\sqrt{3}$), and $n = 6$ ($12$ labeled, $1$ orbit---Kushilevitz's function~\cite{NisanWigderson1995}---min $3.48756285 > 6/\sqrt{3}$).
+\end{proof}
+
+\paragraph{Floating-point SDP diagnostics (clearly separated from exact proofs).}
+Using \textsc{Clarabel} in double precision (\texttt{data/diagnostics\_summary.json}):
+\begin{itemize}
+  \item For the $10$-bit degree-$5$ function $F_{10}$, the orbit-compressed signed SDP achieves $\Adv^{\pm}(F_{10}) \ge 4.554869$ ($M = 152$ states; $4.554869$ at $M = 134$) against threshold $\sqrt{20} \approx 4.472136$, giving ratio $\Psi(F_{10}) := \sqrt{20}/\Adv^{\pm}(F_{10}) \le 0.981836$ (calibration on $F_6$: $\Psi(F_6) \le 0.989784$).
+  \item Across $63$ floating-point weighted SDP checks for $n \le 6$ ($33$ unconstrained functions plus $30$ bounded-ratio instances), I observed $0$ violations of $\Adv^{\pm}_w(f) \ge L_f(w)$ (minimum ratios $1.000000$ on $\NAE_3$ and $1.002411$ on the bounded suite).
+  \item On the $6 \times 20$ core of $A_5$, $\Adv^+_w$ beats $L_{A_5}(w)$ on all $7$ named non-uniform weight vectors (min ratio $1.016621$) and all $30$ random non-uniform weight vectors (min ratio $1.003144$), failing only at uniform weights ($0.987925$), where $\Adv^{\pm}$ attains $1.010059$ with precisely $5$ negative entries, all in the $(3,3,d=4)$ orbit.
+  \item Under the nonnegative bound $\Adv^+_w$, the lowest observed exponent $b$ in $\Adv^+_w(f) \ge \sum_i w_i x_i^{1/2+b}$ across $14$ tested benchmarks is $b = 0.476218$ ($A_5$ at uniform weights), followed by $F_6$ ($0.491558$).
+\end{itemize}
+
+\section{Quantitative Barriers and Taxonomy of Blocked Proof Routes}
+\label{sec:barriers}
+
+\begin{proposition}[Sharpened $p$-Biased Fourier Flow]
+\label{prop:pbiased}
+For every total Boolean function $f : \{0,1\}^n \to \{0,1\}$ and every $p \in (0, 1)$, $\Adv^{\pm}(f) \ge 2\sqrt{p(1-p)}\, I_p(f)$, where $I_p(f)$ is the total $p$-biased influence. Equality holds for $\PAR_n$ at $p = 1/2$.
+\end{proposition}
+
+\begin{proof}
+Let $\{M_i\}$ be an optimal dual solution to~\eqref{eq:adv-dual} with $w = \mathbf{1}$. For every sensitive edge $\{x, x^{(i)}\}$ with $x_i = 0$ and $f(x) \ne f(x^{(i)})$, $i$ is the unique differing bit, so $M_i[x, x^{(i)}] = 1$. Positive semidefiniteness gives $M_i[x,x] M_i[x^{(i)}, x^{(i)}] \ge 1$. Under $\mu_p(x) = p^{|x|}(1-p)^{n-|x|}$, AM--GM yields
+\[
+  \mu_p(x) M_i[x,x] + \mu_p(x^{(i)}) M_i[x^{(i)}, x^{(i)}] \ge 2\sqrt{\mu_p(x)\mu_p(x^{(i)})} = 2\sqrt{p(1-p)}\,\mu_p(x_{[-i]}).
+\]
+Summing over all coordinates $i$ and all sensitive edges $\{x, x^{(i)}\}$ gives $\Adv^{\pm}(f) \ge \E_{x \sim \mu_p}[\sum_i M_i[x,x]] \ge 2\sqrt{p(1-p)}\, I_p(f)$. For $\PAR_n$ at $p = 1/2$, $2\sqrt{1/4}\cdot n = n = \Adv^{\pm}(\PAR_n)$.
+\end{proof}
+
+Numerically sweeping $p \in (0, 1)$ on $\NAE_3^{\circ k}$ for $k = 1,\dots,9$ ($n = 3^k$ up to $19{,}683$, floating-point grid in \texttt{data/diagnostics\_summary.json}) gives $\max_p 2\sqrt{p(1-p)}\,I_p(\NAE_3^{\circ k}) / \sqrt{n} \in [0.8961, 0.9428]$, falling far short of $\Adv^{\pm}(\NAE_3^{\circ k})/\sqrt{n} = (\sqrt{3/2})^k$.
+
+\begin{proposition}[Bhattacharyya Face-Coupling]
+\label{prop:bhatt}
+Fix a bit $i \in [n]$ and put $A = \Adv^{\pm}(f)$, $A_b = \Adv^{\pm}(f|_{x_i=b})$ for $b \in \{0, 1\}$. Let $\pi_b$ be the squared-singular-vector input distribution of an optimal symmetric adversary matrix $\Gamma_b$ for $f|_{x_i=b}$ (normalized to sum to $1$). Then
+\[
+  \sqrt{(A - A_0)(A - A_1)} \ge \sum_{z \in \Sens_i(f)} \sqrt{\pi_0(z)\pi_1(z^{(i)})}.
+\]
+\end{proposition}
+
+\begin{proof}
+Let $\{M_j\}$ be an optimal dual solution to~\eqref{eq:adv-dual} for $f$ of cost $A$. For each face $b$, the matrices $\{M_j|_{x_i=b}\}_{j \ne i}$ form a feasible dual for $f|_{x_i=b}$, and pairing them with $\Gamma_b$ via $A_b = \sum_{j \ne i} \operatorname{tr}((\Gamma_b \circ D_j)(M_j \circ u_b u_b^\top)) \le \sum_x \pi_b(x) \sum_{j \ne i} M_j[x,x]$ gives $\E_{x \sim \pi_b}[M_i[x,x]] \le A - A_b$. On every $z \in \Sens_i(f)$, $M_i[z, z^{(i)}] = 1$ implies $\sqrt{M_i[z,z] M_i[z^{(i)}, z^{(i)}]} \ge 1$. Applying Cauchy--Schwarz across $z \in \Sens_i(f)$ completes the proof.
+\end{proof}
+
+\begin{proposition}[Additive Restriction Closure]
+\label{prop:add-closure}
+Fix $b \in (0, 1/2]$ and $c \in (0, 1]$. Suppose that for every full-sensitivity $f$ on $n > d = \deg(f)$ bits, there exists a coordinate $i \in [n]$ with restriction $f_0 = f|_{x_i=0}$ of degree $d_0 \le d$ such that
+\[
+  \Adv^{\pm}(f)^2 - \Adv^{\pm}(f_0)^2 \ge c \max\!\left\{0,\; \frac{n^{1+2b}}{d^{2b}} - \frac{(n-1)^{1+2b}}{d_0^{2b}}\right\}.
+\]
+(When $d_0 = d$, by the mean value theorem it suffices that $\Adv^{\pm}(f)^2 - \Adv^{\pm}(f_0)^2 \ge c(1+2b)(n/d)^{2b}$.) Then every full-sensitivity $f$ satisfies $\Adv^{\pm}(f) \ge \sqrt{c}\, n^{1/2+b}/d^b$.
+\end{proposition}
+
+\begin{proof}
+Induct on $n$. For $n \le d$, the star gives $\Adv^{\pm}(f)^2 \ge n \ge c\, n^{1+2b}/d^{2b}$. For $n > d$, $f_0$ remains full-sensitive on $n-1$ bits, so the inductive hypothesis and the gap inequality yield $\Adv^{\pm}(f)^2 \ge \Adv^{\pm}(f_0)^2 + c(n^{1+2b}/d^{2b} - (n-1)^{1+2b}/d_0^{2b}) \ge c\, n^{1+2b}/d^{2b}$.
+\end{proof}
+
+\begin{proposition}[Refutation of Naive Per-Bit Gap $A^2 - A_0^2 \ge 1$]
+\label{prop:parity-kill}
+For $m \ge 2$, define $h_m : \{0,1\}^{m+1} \to \{0,1\}$ by $h_m(x_1,\dots,x_m, x_{m+1}) = \PAR_m(x_1,\dots,x_m)$ except $h_m(0^m, 1) = 1$. Then $h_m$ is full-sensitive at $0^{m+1}$ with $\deg(h_m) = m + 1$, both restrictions on $x_{m+1}$ are nonconstant, and $\Adv^{\pm}(h_m|_{x_{m+1}=0}) = m$. Yet exact Bareiss Gram certificates verify:
+\[
+  m = 2:\; A^2 - 4 < \frac{733}{1000}, \qquad
+  m = 3:\; A^2 - 9 < \frac{441}{1000}, \qquad
+  m = 4:\; A^2 - 16 < \frac{247}{1000}.
+\]
+\end{proposition}
+
+\texttt{certificates/parity\_verify.py} and pure-kernel Lean~4.37.1 (\texttt{lean/TrackQProofs/Parity.lean}) verify all three exact certificates ($m = 2, 3, 4$, finite range).
+
+\begin{proposition}[$\OR$-Width Obstruction]
+\label{prop:or-width}
+For $n \ge 2$, let $f(x) = \mathbf{1}[|x| \notin \{0, 2\}]$. Then $f$ is full-sensitive at $0^n$, has maximum $\OR$-restriction width $1$ (at fixed zeros outside the restriction), has degree $n$ (top coefficient $(-1)^{n+1}(1 + \binom{n}{2})$), and satisfies $\Adv^{\pm}(f) \le 5\sqrt{n}$.
+\end{proposition}
+
+\begin{proof}
+Construct a two-component filtered Gram dual indexed by $r \in \{0, 2\}$. At a zero input of weight $r$, populate only component $r$ with $n^{-1/4}$ on $0$-bits and $n^{1/4}$ on $1$-bits (cost at most $(r+1)\sqrt{n} \le 3\sqrt{n}$). At a positive input of weight $s$, populate both components $r$ with $n^{1/4}/(s-r)$ on $1$-bits and $-n^{-1/4}/(s-r)$ on $0$-bits. Between weight-$r$ zero and weight-$s$ one, $0\to 1$ flips contribute $1/(s-r)$ and $1\to 0$ flips contribute $-1/(s-r)$, summing to $1$. The cost at weight $s$ is at most $(s+1)\sqrt{n}\,[s^{-2} + (s-2)^{-2}]$, which equals $4\sqrt{n}$ at $s = 1$, $(40/9)\sqrt{n}$ at $s = 3$, and decreases for $s \ge 3$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Taxonomy of $16$ blocked proof routes toward $s(F) = O(Q_E(F)^{3/2})$ or $O(Q_E(F)^{2-\varepsilon})$, distinguishing exact proofs/refutations from floating-point diagnostics.}
+\label{tab:barriers}
+\scriptsize
+\begin{tabular}{@{}*{3}{>{\raggedright\arraybackslash}p{4.1cm}}@{}}
+\toprule
+Blocked Route & Witness / Obstruction & Mechanism (Exact vs.\ Diagnostic) \\
+\midrule
+Spectral sensitivity $\lambda$ & $\NAE_3^{\circ k}$ & $\lambda$ matches $\sqrt{\deg}$ only up to exponent $1$, missing $3/2$. \\
+Approximate degree $\widetilde{\deg}$ & $\NAE_3^{\circ k}$ & $\widetilde{\deg}$ gives quadratic barrier ($s \le \widetilde{\deg}^2$); too weak for $3/2$. \\
+Positive adversary $\Adv^+$ for $3/2$ & $A_5$ ($d=3$), $A_7$ ($d=4$) & Exact $\Adv^{\pm}$ clears $n/\sqrt{d}$ (Table~\ref{tab:arcs}); float $\Adv^+(A_5) \approx 2.8519 < 2.8868$ (min $b = 0.4762$). \\
+Translation-invariant Fourier multipliers & Asymmetric / arc cores & Diagonal Fourier multipliers cannot see relative cyclic-arc geometry needed by $(3,3,d=4)$. \\
+Diagonal $p$-biased Fourier flow & $\NAE_3^{\circ k}$ & Prop.~\ref{prop:pbiased} exact on $\PAR_n$; float sweep $k=1..9$ stalls at $\approx 0.897\sqrt{n}$. \\
+Quantum-Counting symmetrization & Layer-promise inputs & Degree-$d$ Chebyshev proxy $\tfrac{1}{2}(1 - T_d(1-2k/n)) = \sin^2(d\arcsin\sqrt{k/n})$ alternates on nodes $k_m = n\sin^2(m\pi/(2d))$, separating symmetric layers from non-symmetric monomial caps. \\
+$Y = \{|x|=1\}$ universal cap & $A_5, F_6$ & Singleton-only columns cap near $\approx 2.38\sqrt{n}$ (weight-$2,3$ columns required). \\
+Fixed-radius $\mathrm{dist} \le 2$ & $\NAE_5$ & Restricting $\Gamma$ to Hamming distance $\le 2$ drops $\NAE_5$ from $2.5$ to $\sqrt{5}$ (float SDP). \\
+Global max-monomial-cube $d^{-(\mathrm{dist}-1)/2}$ & $A_5$ & Exponential distance decay fails to match long-range $(3,3,d=4)$ signed couplings. \\
+Single-vertex anchor $p_i = w_i/(t M_i[0,0])$ & $A_5$ (weighted) & Exact Bareiss refutation (Prop.~\ref{prop:anchor}, Lean~4): $\sum p_i/3 > 1.02$. \\
+Gradient-coverage PDE & Weighted $A_5$ & $H(g) \ge (t/L)^2$ holds, but individual dual diagonals need not lie in $P_f^*$. \\
+Non-full-sensitivity gradient bound & Scorpion graph~\cite{SunYaoZhang2004} & $Q_2(\mathrm{Scorpion}) = \widetilde{\Theta}(\sqrt{v})$ implies $\max_{S \in \mathcal{M}} \sum_{i \in S} g_i^2 = \widetilde{O}(1/v) \to 0$. \\
+Multiplicative $1$-bit rate & $\NAE_3^{\circ k} \circ \OR_m$ & Restricting one inner bit leaves $\OR$-dominated face ratios unchanged. \\
+Per-bit additive gap $A^2 - A_0^2 \ge 1$ & $\PAR_m + 0^m$ ($m=2,3,4$) & Exact Bareiss refutation (Prop.~\ref{prop:parity-kill}, Lean~4): $< 0.733, 0.441, 0.247$. \\
+Bhattacharyya face-coupling alone & $\NAE_3$ & Prop.~\ref{prop:bhatt} captures cross-face overlap, insufficient alone on asymmetric splits. \\
+Naive rank-$1$ $u_0 v_1^\top$ face-gluing & $A_5, F_6, \NAE_3\circ\OR_2, \OR_2\circ\NAE_3$ & Helps $\NAE_3$ ($0.9702$) and $\NAE_5$ ($0.9843$), but $0$ gain over diagonal on all $4$ non-$\NAE$ cases (float SDP). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Reproducibility and Pure-Kernel Lean 4 Verification}
+\label{sec:repro}
+
+\begin{sloppypar}
+I host the complete public artifact suite at \url{https://github.com/nelsondsouza-dev/sensitivity-weighted-adversary}. Running \texttt{python3 -B certificates/verify\_all.py} replays all six exact Python certificate suites (zero third-party dependencies, standard library only) and matches the committed reference logs byte-for-byte: Walsh-capacity bounds $B_4$--$B_{10}$ (\texttt{capacity\_verify.py}), symmetric split algebra across $4{,}418{,}606$ cases (\texttt{symmetric\_check.py}), signed cyclic-arc witnesses $A_{2d-1}$ for $d = 3,\dots,8$ (\texttt{verify.py}), exhaustive degree-$\le 3$ witnesses across $27$ orbits (\texttt{degree\_verify.py}), the $A_5$ anchor Bareiss refutation (\texttt{anchor\_verify.py}), and the $\PAR_m + 0^m$ Bareiss refutation (\texttt{parity\_verify.py}). I isolate floating-point \textsc{Clarabel} diagnostics in \texttt{data/diagnostics\_summary.json} so no floating-point number can be confused with an exact certificate.
+\end{sloppypar}
+
+Table~\ref{tab:lean} summarizes the standalone pure-kernel Lean~4.37.1 library in \texttt{lean/} (zero Mathlib dependency, zero \texttt{sorry}, zero custom axioms, zero \texttt{native\_decide}; every theorem uses only standard axioms \texttt{[propext, Classical.choice, Quot.sound]} or a subset). All checks run via \texttt{lake build}.
+
+\begin{table}[t]
+\centering
+\caption{Pure-kernel Lean~4.37.1 modules in \texttt{lean/TrackQProofs/} (zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}).}
+\label{tab:lean}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{6.1cm}>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+Module & Certified Result & Axioms (zero \texttt{sorry}) \\
+\midrule
+\texttt{Common.lean} & Exact Bareiss PD checker, Krawtchouk kernel, Gershgorin row-sum checker & Standard (kernel-checked) \\
+\texttt{Soundness.lean} & Algebraic lemmas: $|w|\le w^2$, AM--GM, Bareiss Schur-complement identity & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{Capacity.lean} & $B_4 \le 9, B_5 \le 14, B_6 \le 20, B_7 \le 26, B_8 \le 34, B_9 \le 42, B_{10} \le 52$ & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{Parity.lean} & $\PAR_m + 0^m$ ($m = 2, 3, 4$) Bareiss PD and $A^2 - m^2 < 0.733, 0.441, 0.247$ & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{Anchor.lean} & $A_5$ deg-$3$ M\"obius, $5$ dual Bareiss PD, anchor $> 51/50$, $L < 6.03$ & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{AnchorPrimal.lean} & All $5$ rescaled $32\times 32$ primal $A_5$ mask matrices (Bareiss PD) & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{Arc3.lean}--\texttt{Arc6.lean} & $A_5, A_7, A_9, A_{11}$ ($d = 3..6$) Gershgorin + Rayleigh $> (2d-1)/\sqrt{d}$ & \texttt{propext, Classical.choice} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\begingroup\small
+\bibliographystyle{plain}
+\bibliography{refs}
+\endgroup
+
+\end{document}

@@ -1,0 +1,5 @@
+name = "trackq_proofs"
+defaultTargets = ["TrackQProofs"]
+
+[[lean_lib]]
+name = "TrackQProofs"

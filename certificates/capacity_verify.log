@@ -1,0 +1,7 @@
+degree 4 excluded sensitivity 10 bound 9 lower/budget 65/64
+degree 5 excluded sensitivity 15 bound 14 lower/budget 63069825/54603104
+degree 6 excluded sensitivity 21 bound 20 lower/budget 435091013/361771264
+degree 7 excluded sensitivity 27 bound 26 lower/budget 9175275/8640256
+degree 8 excluded sensitivity 35 bound 34 lower/budget 419164716663/376591154944
+degree 9 excluded sensitivity 43 bound 42 lower/budget 9556621/9173888
+degree 10 excluded sensitivity 53 bound 52 lower/budget 208494667927/183671071552
