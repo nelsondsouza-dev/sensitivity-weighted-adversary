@@ -8,3 +8,5 @@ import TrackQProofs.Arc3
 import TrackQProofs.Arc4
 import TrackQProofs.Arc5
 import TrackQProofs.Arc6
+import TrackQProofs.WalshCore
+import TrackQProofs.WalshEndToEnd

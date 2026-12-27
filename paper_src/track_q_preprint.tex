@@ -48,7 +48,7 @@
 \vspace{-1.4em}
 
 \begin{abstract}
-Chiruvella, Kayal, Mittal, Paraashar, and Saurabh (\emph{arXiv:2611.16412}, Problem~12.3 and Corollary~7.4) ask whether every total Boolean function satisfies $s(F) = O(Q_E(F)^{3/2})$, equivalently $\fbs(f) \le \max\{\deg(f), \Adv^{\pm}(f)\}^{3/2}$. I do \emph{not} resolve this universal exponent conjecture in either direction. Instead, I establish exact finite-degree bounds, lossless reformulations, unconditional weighted theorems for structured families, exact finite-range certificates, and a taxonomy of blocked proof routes. First, using integral Walsh coefficients ($2^d \hat{f}(S) \in \Z$) and Parseval's identity, I derive exact low-degree ceilings $s(f), \bs(f) \le 9, 14, 20, 26, 34, 42, 52$ for $d = 4,\dots,10$ (finite range): a one-line proof of $B_4 = 9$, strict improvements over Wei (2026) on $B_7$ ($26 < 28$), $B_8$ ($34 < 36$), and $B_9$ ($42 < 46$), and a new ceiling $B_{10} \le 52$, all checked in pure-kernel Lean~4.37.1 without Mathlib, \texttt{sorry}, custom axioms, or \texttt{native\_decide}. Second, via an explicit $\OR_q$ lift and equality gadgets $(\NAE_N)^{\circ t} \circ \OR_m$, I reduce the universal $3/2$ exponent conjecture losslessly to $\Adv^{\pm}_w(f) \ge L_f(w) := \max_{x \in P_f} \sum_i w_i \sqrt{x_i}$ for all full-sensitivity $f$ and all $w > 0$, establish its minimax monomial-coverage dual, and prove a boundary-closed, non-smooth stationary and convex-hull equivalence. Third, I prove $\Adv^+_w(f) \ge L_f(w)$ unconditionally for all odd-arity $\NAE_N$ gates, all symmetric full-sensitivity Boolean functions, all isolated-minimal-zero functions, all weight-$2$-zero functions with $\sum x_i \le 2$, and arbitrary heterogeneous read-once compositions over them. Fourth, I prove the sharp downward-closed ceiling $n \le 2d - 1$ (attained by the cyclic arc family $A_{2d-1}$ with exact degree $d$), supply exact integer-minor signed witnesses certifying $\Adv^{\pm}(A_{2d-1}) > (2d-1)/\sqrt{d}$ on the finite range $d = 3,\dots,8$, and exhaustively certify all $27$ permutation orbits of full-sensitivity functions of degree at most $3$. Fifth, I prove a sharpened $p$-biased Fourier-flow bound, a Bhattacharyya face-coupling inequality, and an additive restriction closure; refute the naive per-bit gap $A^2 - A_0^2 \ge 1$ on $\PAR_m + 0^m$ ($m = 2, 3, 4$) and the single-vertex anchor shortcut on $A_5$ via exact Bareiss certificates (both Lean~4-checked); and catalog $16$ blocked proof routes alongside clearly labeled floating-point SDP diagnostics ($n \le 6$ weighted checks, $F_{10}$ core bound $\Psi(F_{10}) \le 0.981836$, and $\NAE_3^{\circ k}$ flow sweeps for $k = 1,\dots,9$).
+Chiruvella, Kayal, Mittal, Paraashar, and Saurabh (\emph{arXiv:2611.16412}, Problem~12.3 and Corollary~7.4) ask whether every total Boolean function satisfies $s(F) = O(Q_E(F)^{3/2})$, equivalently $\fbs(f) \le \max\{\deg(f), \Adv^{\pm}(f)\}^{3/2}$. I do \emph{not} resolve this universal exponent conjecture in either direction. Instead, I establish exact finite-degree bounds, lossless reformulations, unconditional weighted theorems for structured families, exact finite-range certificates, and a taxonomy of core blocked proof routes. First, using integral Walsh coefficients ($2^d \hat{f}(S) \in \Z$) and Parseval's identity, I derive exact low-degree ceilings $s(f), \bs(f) \le 9, 14, 20, 26, 34, 42, 52$ for $d = 4,\dots,10$ (finite range): a one-line proof of $B_4 = 9$, strict improvements over Wei (2026) on $B_7$ ($26 < 28$), $B_8$ ($34 < 36$), and $B_9$ ($42 < 46$), and a new ceiling $B_{10} \le 52$. Theorem~\ref{thm:walsh-cap} and Corollary~\ref{cor:bd-bounds} are formalized \emph{end-to-end} in pure-kernel Lean~4.37.1 from Boolean functions, multilinear degree, Walsh coefficients, Parseval, and Krawtchouk polynomials (zero Mathlib, \texttt{sorry}, custom axioms, or \texttt{native\_decide}); by contrast, the separate modules \texttt{Arc3}--\texttt{Arc6}, \texttt{Anchor}, \texttt{AnchorPrimal}, and \texttt{Parity} kernel-verify finite integer/rational matrix and Bareiss inequalities while the surrounding Boolean-function adversary reductions are proved on paper. Second, via an explicit $\OR_q$ lift and equality gadgets $(\NAE_N)^{\circ t} \circ \OR_m$, I reduce the universal $3/2$ exponent conjecture losslessly to $\Adv^{\pm}_w(f) \ge L_f(w) := \max_{x \in P_f} \sum_i w_i \sqrt{x_i}$ for all full-sensitivity $f$ and all $w > 0$, establish its minimax monomial-coverage dual, and prove a boundary-closed, non-smooth stationary and convex-hull equivalence. Third, I prove $\Adv^+_w(f) \ge L_f(w)$ unconditionally for all odd-arity $\NAE_N$ gates, all symmetric full-sensitivity Boolean functions, all isolated-minimal-zero functions, all weight-$2$-zero functions with $\sum x_i \le 2$, and arbitrary heterogeneous read-once compositions over them. Fourth, I prove the sharp downward-closed ceiling $n \le 2d - 1$ (attained by the cyclic arc family $A_{2d-1}$ with exact degree $d$), supply exact integer-minor signed witnesses certifying $\Adv^{\pm}(A_{2d-1}) > (2d-1)/\sqrt{d}$ on the finite range $d = 3,\dots,8$, and exhaustively certify all $27$ permutation orbits of full-sensitivity functions of degree at most $3$. Fifth, I prove a sharpened $p$-biased Fourier-flow bound, a Bhattacharyya face-coupling inequality, and an additive restriction closure; refute the naive per-bit gap $A^2 - A_0^2 \ge 1$ on $\PAR_m + 0^m$ ($m = 2, 3, 4$) and the single-vertex anchor shortcut on $A_5$ via exact Bareiss certificates; and distill the $6$ sharpest non-trivial obstructions alongside clearly labeled floating-point SDP diagnostics ($n \le 6$ weighted checks, generalized Kushilevitz $F_{10}$ core bound $\Psi(F_{10}) \le 0.981836$, and $\NAE_3^{\circ k}$ flow sweeps for $k = 1,\dots,9$).
 \end{abstract}
 \vspace{-0.4em}
 
@@ -64,14 +64,14 @@ The relationship between sensitivity $s(f)$, block sensitivity $\bs(f)$, fractio
 \end{equation}
 
 \paragraph{What this paper proves (and does not claim).}
-I do \emph{not} prove or refute~\eqref{eq:prob123}, nor do I claim a universal bound $s(F) = O(Q_E(F)^{2-\varepsilon})$ for any $\varepsilon > 0$. The contribution is a verified foundation of sharp finite-degree upper bounds, exact structural equivalences, positive-weight theorems covering every tractable symmetric and isolated-zero family, exact negative-weight adversary certificates in the regime where $\Adv^+$ fails, and a precise map of $16$ blocked proof strategies explaining where standard techniques break down:
+I do \emph{not} prove or refute~\eqref{eq:prob123}, nor do I claim a universal bound $s(F) = O(Q_E(F)^{2-\varepsilon})$ for any $\varepsilon > 0$. The contribution is a verified foundation of sharp finite-degree upper bounds, exact structural equivalences, positive-weight theorems covering every tractable symmetric and isolated-zero family, exact negative-weight adversary certificates in the regime where $\Adv^+$ fails, and a distilled map of the $6$ sharpest non-trivial obstructions explaining where standard proof routes break down:
 
 \begin{itemize}
   \item \textbf{New low-degree sensitivity ceilings ($B_4$--$B_{10}$, Section~\ref{sec:walsh}).} Exploiting integrality of $2^d \hat{f}(S)$ and Parseval's identity yields exact rational bounds $s(f), \bs(f) \le 9, 14, 20, 26, 34, 42, 52$ for $d = 4,\dots,10$ (Table~\ref{tab:bd}). This gives a one-line proof of $B_4 = 9$, strictly improves the Lean~4 bounds of Wei~\cite{Wei2026} at degrees $7$ ($26 < 28$), $8$ ($34 < 36$), and $9$ ($42 < 46$), and adds $B_{10} \le 52$.
   \item \textbf{Exact reductions and gap-free stationary duals (Sections~\ref{sec:prelim} and~\ref{sec:weighted}).} A single finite $\OR_q$ lift eliminates $\fbs$ in favor of full sensitivity without losing any constant. Balancing $\deg$ and $\Adv^{\pm}$ reduces~\eqref{eq:prob123} to $\Adv^{\pm}(f) \ge n/\sqrt{\deg(f)}$ on full-sensitivity functions. Equality gadgets $(\NAE_N)^{\circ t} \circ \OR_m$ further prove an exact weighted equivalence $\Adv^{\pm}_w(f) \ge L_f(w)$ for all $w \in \R_{>0}^n$, paired with a minimax monomial-coverage dual and a boundary-closed, non-smooth convex-hull inclusion $B(f) \subseteq C(M)$.
   \item \textbf{Unconditional positive-weight theorems (Section~\ref{sec:families}).} Even the nonnegative adversary $\Adv^+_w$ satisfies $\Adv^+_w(f) \ge L_f(w)$ for all odd-arity $\NAE_N$ gates, all symmetric full-sensitivity functions (no optimization; $4{,}418{,}606$ split inequalities cross-checked), all isolated-minimal-zero functions, all weight-$2$-zero functions with $\sum_i x_i \le 2$, and arbitrary heterogeneous read-once compositions over them.
   \item \textbf{Extremal cyclic arcs and degree-three closure (Section~\ref{sec:arcs}).} Every full-sensitivity degree-$d$ function that is downward-closed on $\{x \ne 0^n\}$ satisfies $n \le 2d - 1$, attained exactly by $A_{2d-1}$ with exact degree $d$. Exact integer triangular-factor Gershgorin witnesses certify $\Adv^{\pm}(A_{2d-1}) > (2d-1)/\sqrt{d}$ for $d = 3,\dots,8$ (while $\Adv^+$ already fails at $d = 3$). Exhaustive integer witnesses close every full-sensitivity function of degree at most $3$ ($27$ permutation orbits for $n = 4, 5, 6$).
-  \item \textbf{Quantitative barriers and formal verification (Sections~\ref{sec:barriers} and~\ref{sec:repro}).} I prove a sharpened $p$-biased Fourier-flow bound, a Bhattacharyya face-coupling inequality, an additive restriction closure, and an $\OR$-width counterexample; refute the single-vertex anchor shortcut on $A_5$ and the per-bit gap $A^2 - A_0^2 \ge 1$ on $\PAR_m + 0^m$ ($m = 2, 3, 4$) via exact Bareiss certificates; and catalog $16$ blocked routes. All headline integer/rational certificates are verified in pure-kernel Lean~4.37.1 (zero Mathlib, zero \texttt{sorry}, zero custom axioms, zero \texttt{native\_decide}) and standalone Python scripts.
+  \item \textbf{Quantitative barriers and honest Lean~4 scope (Sections~\ref{sec:barriers} and~\ref{sec:repro}).} I prove a sharpened $p$-biased Fourier-flow bound, a Bhattacharyya face-coupling inequality, an additive restriction closure, and an $\OR$-width counterexample; refute the single-vertex anchor shortcut on $A_5$ and the per-bit gap $A^2 - A_0^2 \ge 1$ on $\PAR_m + 0^m$ ($m = 2, 3, 4$) via exact Bareiss certificates; and distill $6$ non-trivial obstructions in Table~\ref{tab:barriers}. In pure-kernel Lean~4.37.1 (zero Mathlib, zero \texttt{sorry}, zero custom axioms, zero \texttt{native\_decide}), \texttt{WalshCore.lean} and \texttt{WalshEndToEnd.lean} formalize \textbf{Theorem~\ref{thm:walsh-cap} and Corollary~\ref{cor:bd-bounds} end-to-end} over Boolean functions and multilinear degree; the remaining Lean modules (\texttt{Arc3}--\texttt{Arc6}, \texttt{Anchor}, \texttt{AnchorPrimal}, \texttt{Parity}) verify finite integer/rational matrix and Bareiss inequalities, while the Boolean-function adversary reductions live on paper.
 \end{itemize}
 
 \begin{table}[t]
@@ -193,7 +193,7 @@ For every Boolean function $f$ of real degree at most $d \in \{4, \dots, 10\}$,
     9 & (d = 4),\\ 14 & (d = 5),\\ 20 & (d = 6),\\ 26 & (d = 7),\\ 34 & (d = 8),\\ 42 & (d = 9),\\ 52 & (d = 10).
   \end{cases}
 \]
-All seven integer layer-weight certificates pass exact rational verification (\texttt{capacity\_verify.py}) and pure-kernel Lean~4.37.1 checking (\texttt{Capacity.lean}).
+Theorem~\ref{thm:walsh-cap} and all seven bounds in Corollary~\ref{cor:bd-bounds} are verified end-to-end in pure-kernel Lean~4.37.1 (\texttt{WalshCore.lean}, \texttt{WalshEndToEnd.lean}, and \texttt{Capacity.lean}) over Boolean functions of arbitrary arity and multilinear degree over any characteristic-$0$ commutative ring (including $\R$ and $\mathbb{Q}$), plus exact rational Python replay (\texttt{capacity\_verify.py}).
 \end{corollary}
 
 Table~\ref{tab:walsh-certs} lists the exact certificates and margins. At degree $4$, the entire proof of $B_4 = 9$ (attained by $\NAE_3 \circ \NAE_3$) reduces to the two weights $c_1 = 200$ and $c_2 = -135$, beating the Parseval budget by $65/64$. As a separate combinatorial check, at $(n, d) = (10, 4)$ the fifth divided difference at $\{0, 1, 2, 5, 8, 10\}$ forces every $2$-set and $8$-set to be $1$ and every $5$-set and the $10$-set to be $0$, whence double-counting positive triples $T$ and quadruples $Q$ inside an $8$-set gives $10T = 280 + 4Q$ and $120 - 4T + Q = 1$, forcing $3Q = 35$, impossible (compare the symmetrization LP~\cite{Proskurin2021,Wellens2022}, which leaves $(10, 4)$ open). The bounds in Corollary~\ref{cor:bd-bounds} are upper bounds only and are not claimed tight for $d \ge 5$; they strictly improve Wei~\cite{Wei2026} on $B_7$, $B_8$, and $B_9$ (Table~\ref{tab:bd}).
@@ -401,7 +401,7 @@ Each term in the first sum has degree $n - d = d - 1$. In the second sum, the $2
 For every $d \in \{3, \dots, 8\}$, $\Adv^{\pm}(A_{2d-1}) > (2d-1)/\sqrt{d}$ strictly; \texttt{verify.py} certifies all six cases via exact integer matrices and Gershgorin bounds (Table~\ref{tab:lean} lists Lean~4.37.1 coverage).
 \end{theorem}
 
-On rows $\{0^n\} \cup \{\text{invalid } 3\text{-sets}\}$ and columns $\{\text{valid } 1\text{-, }2\text{-, }3\text{-sets}\}$, each matrix $B$ is dihedral-equivariant with scale $Q = 10^9$. Set $H = Q + 5000$ and $\mathrm{limit} = Q + 10000$. Integer triangular factorization $L$ of $H^2 I - F F^\top$ on the two bit-$0$ blocks $F$ gives symmetric residuals $E = H^2 I - F F^\top - L L^\top$. Since $\|E\|_2 \le \max_i \sum_j |E_{ij}|$ by Gershgorin's theorem, verifying $H^2 + \max_i \sum_j |E_{ij}| \le \mathrm{limit}^2$ certifies $\|F\|_2 \le \mathrm{limit}$, and cyclic symmetry extends this bound to every coordinate mask. An integer trial vector $v$ satisfies $d\|Bv\|_2^2 > n^2\,\mathrm{limit}^2 \|v\|_2^2$, yielding Table~\ref{tab:arcs}.
+On rows $\{0^n\} \cup \{\text{invalid } 3\text{-sets}\}$ and columns $\{\text{valid } 1\text{-, }2\text{-, }3\text{-sets}\}$, each matrix $B$ is dihedral-equivariant with scale $Q = 10^9$. Set $H = Q + 5000$ and $\mathrm{limit} = Q + 10000$. Integer triangular factorization $L$ of $H^2 I - F F^\top$ on the two bit-$0$ blocks $F$ gives symmetric residuals $E = H^2 I - F F^\top - L L^\top$. Since $\|E\|_2 \le \max_i \sum_j |E_{ij}|$ by Gershgorin's theorem, verifying $H^2 + \max_i \sum_j |E_{ij}| \le \mathrm{limit}^2$ certifies $\|F\|_2 \le \mathrm{limit}$, and cyclic symmetry extends this bound to every coordinate mask. An integer trial vector $v$ satisfies $d\|Bv\|_2^2 > n^2\,\mathrm{limit}^2 \|v\|_2^2$, yielding Table~\ref{tab:arcs}. Proving $\Adv^{\pm}(A_{2d-1}) \ge (2d-1)/\sqrt{d}$ analytically for all $d \ge 3$ remains open: a bounded probe testing single-orbit circulant invalid-row reductions ($0.986, 0.669, 0.589, 0.571$ of threshold for $d = 3,\dots,6$) and a $9$-feature overlap/span kernel ($0.928, 0.892, 0.867$ for $d = 3, 4, 5$) decays below $1$, and the $d = 7, 8$ certificates shift active support onto singletons and introduce negative entries on weight-$3$ columns of row~$0^n$, indicating that an asymptotic proof requires distance-sensitive cyclic couplings beyond simple overlap counts.
 
 \begin{table}[t]
 \centering
@@ -431,8 +431,18 @@ Every full-sensitivity total Boolean function $f : \{0,1\}^n \to \{0,1\}$ with $
 For $d = 1$, $n = 1$. For $d = 2$, every pair coefficient is $-1$ or $-2$; nonnegativity on triples forces all pair coefficients to $-1$, making all triples $0$ and ruling out $n \ge 4$ (a quadruple evaluates to $-2$). Thus $n \le 3$, closed by the star and $\NAE_3$. For $d = 3$, the layer average is $p(k) = k - a\binom{k}{2} + b\binom{k}{3}$ with $a \ge 1$. For $n \ge 4$, $p(4) \ge 0$ implies $b \ge 3a/2 - 1$. If $n \ge 7$, $p(7) \ge \frac{63}{2}a - 28 \ge 7/2$, impossible. At $n = 6$, $p(6) \le 1$ forces $15a - 14 \le 1$, so $a = 1$ and $b = 1/2$ (all pairs positive, exactly $10$ triples positive). For $n \in \{4, 5, 6\}$, \texttt{certificates/degree\_verify.py} independently reconstructs all Boolean truth tables from layers $1$--$3$ and certifies every permutation orbit by the integer triangular-factor Gershgorin check: $n = 4$ ($165$ labeled, $16$ orbits, min endpoint $2.31700561 > 4/\sqrt{3}$), $n = 5$ ($427$ labeled, $10$ orbits, min $2.89560638 > 5/\sqrt{3}$), and $n = 6$ ($12$ labeled, $1$ orbit---Kushilevitz's function~\cite{NisanWigderson1995}---min $3.48756285 > 6/\sqrt{3}$).
 \end{proof}
 
-\paragraph{Floating-point SDP diagnostics (clearly separated from exact proofs).}
-Using \textsc{Clarabel} in double precision (\texttt{data/diagnostics\_summary.json}):
+\paragraph{Generalized odd-$d$ Kushilevitz family $F_{2d}$ and floating-point SDP diagnostics.}
+For odd $d \ge 3$, define the antipodal extension $F_{2d} : \{0,1\}^{2d} \to \{0,1\}$ of $A_{2d-1}$ by
+\[
+  F_{2d}(x_0, x) := \begin{cases}
+    A_{2d-1}(x) & \text{if } x_0 = 0,\\
+    1 - A_{2d-1}(\bar{x}) & \text{if } x_0 = 1,
+  \end{cases}
+  \qquad (x_0, x) \in \{0,1\} \times \{0,1\}^{2d-1},
+\]
+where $\bar{x}$ denotes bitwise complementation. Then $F_{2d}$ is full-sensitive at $0^{2d}$, and the $2d-1$ top-degree terms of $A_{2d-1}(x)$ and $A_{2d-1}(\bar{x})$ cancel for odd $d$ inside $x_0(1 - A_{2d-1}(x) - A_{2d-1}(\bar{x}))$, yielding exact degree $d$: specifically, $F_6$ ($d = 3$, $n = 6$) is Kushilevitz's function~\cite{NisanWigderson1995} and $F_{10}$ ($d = 5$, $n = 10$) is its $10$-bit degree-$5$ analogue (verified directly by M\"obius inversion).
+
+Using \textsc{Clarabel} in double precision (\texttt{data/diagnostics\_summary.json}, strictly separated from exact proofs):
 \begin{itemize}
   \item For the $10$-bit degree-$5$ function $F_{10}$, the orbit-compressed signed SDP achieves $\Adv^{\pm}(F_{10}) \ge 4.554869$ ($M = 152$ states; $4.554869$ at $M = 134$) against threshold $\sqrt{20} \approx 4.472136$, giving ratio $\Psi(F_{10}) := \sqrt{20}/\Adv^{\pm}(F_{10}) \le 0.981836$ (calibration on $F_6$: $\Psi(F_6) \le 0.989784$).
   \item Across $63$ floating-point weighted SDP checks for $n \le 6$ ($33$ unconstrained functions plus $30$ bounded-ratio instances), I observed $0$ violations of $\Adv^{\pm}_w(f) \ge L_f(w)$ (minimum ratios $1.000000$ on $\NAE_3$ and $1.002411$ on the bounded suite).
@@ -506,33 +516,24 @@ Construct a two-component filtered Gram dual indexed by $r \in \{0, 2\}$. At a z
 
 \begin{table}[t]
 \centering
-\caption{Taxonomy of $16$ blocked proof routes toward $s(F) = O(Q_E(F)^{3/2})$ or $O(Q_E(F)^{2-\varepsilon})$, distinguishing exact proofs/refutations from floating-point diagnostics.}
+\caption{Six genuinely non-trivial obstructions toward $s(F) = O(Q_E(F)^{3/2})$ or $O(Q_E(F)^{2-\varepsilon})$, distinguishing exact proofs/refutations from floating-point diagnostics. Trivial barriers (such as $\lambda$, $\widetilde{\deg}$, fixed-radius $\mathrm{dist} \le 2$, singleton-only columns, or $1$-bit multiplicative rates) are omitted here.}
 \label{tab:barriers}
 \scriptsize
 \begin{tabular}{@{}*{3}{>{\raggedright\arraybackslash}p{4.1cm}}@{}}
 \toprule
-Blocked Route & Witness / Obstruction & Mechanism (Exact vs.\ Diagnostic) \\
+Obstructed Route & Witness / Obstruction & Mechanism (Exact vs.\ Diagnostic) \\
 \midrule
-Spectral sensitivity $\lambda$ & $\NAE_3^{\circ k}$ & $\lambda$ matches $\sqrt{\deg}$ only up to exponent $1$, missing $3/2$. \\
-Approximate degree $\widetilde{\deg}$ & $\NAE_3^{\circ k}$ & $\widetilde{\deg}$ gives quadratic barrier ($s \le \widetilde{\deg}^2$); too weak for $3/2$. \\
 Positive adversary $\Adv^+$ for $3/2$ & $A_5$ ($d=3$), $A_7$ ($d=4$) & Exact $\Adv^{\pm}$ clears $n/\sqrt{d}$ (Table~\ref{tab:arcs}); float $\Adv^+(A_5) \approx 2.8519 < 2.8868$ (min $b = 0.4762$). \\
-Translation-invariant Fourier multipliers & Asymmetric / arc cores & Diagonal Fourier multipliers cannot see relative cyclic-arc geometry needed by $(3,3,d=4)$. \\
-Diagonal $p$-biased Fourier flow & $\NAE_3^{\circ k}$ & Prop.~\ref{prop:pbiased} exact on $\PAR_n$; float sweep $k=1..9$ stalls at $\approx 0.897\sqrt{n}$. \\
+Diagonal $p$-biased Fourier flow & $\NAE_3^{\circ k}$ & Prop.~\ref{prop:pbiased} exact on $\PAR_n$; float sweep $k=1..9$ stalls at $[0.8961, 0.9428]\sqrt{n}$. \\
 Quantum-Counting symmetrization & Layer-promise inputs & Degree-$d$ Chebyshev proxy $\tfrac{1}{2}(1 - T_d(1-2k/n)) = \sin^2(d\arcsin\sqrt{k/n})$ alternates on nodes $k_m = n\sin^2(m\pi/(2d))$, separating symmetric layers from non-symmetric monomial caps. \\
-$Y = \{|x|=1\}$ universal cap & $A_5, F_6$ & Singleton-only columns cap near $\approx 2.38\sqrt{n}$ (weight-$2,3$ columns required). \\
-Fixed-radius $\mathrm{dist} \le 2$ & $\NAE_5$ & Restricting $\Gamma$ to Hamming distance $\le 2$ drops $\NAE_5$ from $2.5$ to $\sqrt{5}$ (float SDP). \\
-Global max-monomial-cube $d^{-(\mathrm{dist}-1)/2}$ & $A_5$ & Exponential distance decay fails to match long-range $(3,3,d=4)$ signed couplings. \\
-Single-vertex anchor $p_i = w_i/(t M_i[0,0])$ & $A_5$ (weighted) & Exact Bareiss refutation (Prop.~\ref{prop:anchor}, Lean~4): $\sum p_i/3 > 1.02$. \\
-Gradient-coverage PDE & Weighted $A_5$ & $H(g) \ge (t/L)^2$ holds, but individual dual diagonals need not lie in $P_f^*$. \\
-Non-full-sensitivity gradient bound & Scorpion graph~\cite{SunYaoZhang2004} & $Q_2(\mathrm{Scorpion}) = \widetilde{\Theta}(\sqrt{v})$ implies $\max_{S \in \mathcal{M}} \sum_{i \in S} g_i^2 = \widetilde{O}(1/v) \to 0$. \\
-Multiplicative $1$-bit rate & $\NAE_3^{\circ k} \circ \OR_m$ & Restricting one inner bit leaves $\OR$-dominated face ratios unchanged. \\
-Per-bit additive gap $A^2 - A_0^2 \ge 1$ & $\PAR_m + 0^m$ ($m=2,3,4$) & Exact Bareiss refutation (Prop.~\ref{prop:parity-kill}, Lean~4): $< 0.733, 0.441, 0.247$. \\
-Bhattacharyya face-coupling alone & $\NAE_3$ & Prop.~\ref{prop:bhatt} captures cross-face overlap, insufficient alone on asymmetric splits. \\
-Naive rank-$1$ $u_0 v_1^\top$ face-gluing & $A_5, F_6, \NAE_3\circ\OR_2, \OR_2\circ\NAE_3$ & Helps $\NAE_3$ ($0.9702$) and $\NAE_5$ ($0.9843$), but $0$ gain over diagonal on all $4$ non-$\NAE$ cases (float SDP). \\
+Single-vertex anchor $p_i = w_i/(t M_i[0,0])$ & $A_5$ (weighted) & Exact Bareiss refutation (Prop.~\ref{prop:anchor}, \texttt{Anchor.lean}): $\frac{1}{3}\sum_i p_i > 51/50$. \\
+Non-full-sensitivity gradient bound & Scorpion graph~\cite{SunYaoZhang2004} & $Q_2(\mathrm{Scorpion}) = \widetilde{\Theta}(\sqrt{v})$ forces $\max_{S \in \mathcal{M}} \sum_{i \in S} g_i^2 = \widetilde{O}(1/v) \to 0$. \\
+Per-bit additive gap $A^2 - A_0^2 \ge 1$ & $\PAR_m + 0^m$ ($m=2,3,4$) & Exact Bareiss refutation (Prop.~\ref{prop:parity-kill}, \texttt{Parity.lean}): $< 0.733, 0.441, 0.247$. \\
 \bottomrule
 \end{tabular}
 \end{table}
 
+\FloatBarrier
 \section{Reproducibility and Pure-Kernel Lean 4 Verification}
 \label{sec:repro}
 
@@ -540,24 +541,26 @@ Naive rank-$1$ $u_0 v_1^\top$ face-gluing & $A_5, F_6, \NAE_3\circ\OR_2, \OR_2\c
 I host the complete public artifact suite at \url{https://github.com/nelsondsouza-dev/sensitivity-weighted-adversary}. Running \texttt{python3 -B certificates/verify\_all.py} replays all six exact Python certificate suites (zero third-party dependencies, standard library only) and matches the committed reference logs byte-for-byte: Walsh-capacity bounds $B_4$--$B_{10}$ (\texttt{capacity\_verify.py}), symmetric split algebra across $4{,}418{,}606$ cases (\texttt{symmetric\_check.py}), signed cyclic-arc witnesses $A_{2d-1}$ for $d = 3,\dots,8$ (\texttt{verify.py}), exhaustive degree-$\le 3$ witnesses across $27$ orbits (\texttt{degree\_verify.py}), the $A_5$ anchor Bareiss refutation (\texttt{anchor\_verify.py}), and the $\PAR_m + 0^m$ Bareiss refutation (\texttt{parity\_verify.py}). I isolate floating-point \textsc{Clarabel} diagnostics in \texttt{data/diagnostics\_summary.json} so no floating-point number can be confused with an exact certificate.
 \end{sloppypar}
 
-Table~\ref{tab:lean} summarizes the standalone pure-kernel Lean~4.37.1 library in \texttt{lean/} (zero Mathlib dependency, zero \texttt{sorry}, zero custom axioms, zero \texttt{native\_decide}; every theorem uses only standard axioms \texttt{[propext, Classical.choice, Quot.sound]} or a subset). All checks run via \texttt{lake build}.
+Table~\ref{tab:lean} summarizes the standalone pure-kernel Lean~4.37.1 library in \texttt{lean/} (zero Mathlib dependency, zero \texttt{sorry}, zero custom axioms, zero \texttt{native\_decide}; every theorem uses only standard axioms \texttt{[propext, Classical.choice, Quot.sound]} or a subset). All checks run via \texttt{lake build}. Crucially, only \textbf{Theorem~\ref{thm:walsh-cap} and Corollary~\ref{cor:bd-bounds}} (\texttt{WalshCore}, \texttt{WalshEndToEnd}, \texttt{Capacity}) are formalized \emph{end-to-end} from Boolean functions, multilinear degree, Walsh coefficients, Parseval, Krawtchouk polynomials, and block-sensitivity reduction; the remaining modules (\texttt{Parity}, \texttt{Anchor}, \texttt{AnchorPrimal}, \texttt{Arc3}--\texttt{Arc6}) kernel-verify finite integer/rational matrix and Bareiss inequalities, while the Boolean-function adversary reductions connecting those matrices to $\Adv^{\pm}$ live on paper.
 
 \begin{table}[t]
 \centering
-\caption{Pure-kernel Lean~4.37.1 modules in \texttt{lean/TrackQProofs/} (zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}).}
+\caption{Pure-kernel Lean~4.37.1 modules in \texttt{lean/TrackQProofs/} (zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}), separating the end-to-end Boolean-function formalization from finite matrix/arithmetic certificate checks.}
 \label{tab:lean}
 \small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{6.1cm}>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{6.5cm}>{\raggedright\arraybackslash}p{4.2cm}@{}}
 \toprule
-Module & Certified Result & Axioms (zero \texttt{sorry}) \\
+Module & Certified Scope (End-to-End vs.\ Arithmetic) & Axioms (zero \texttt{sorry}) \\
 \midrule
-\texttt{Common.lean} & Exact Bareiss PD checker, Krawtchouk kernel, Gershgorin row-sum checker & Standard (kernel-checked) \\
+\texttt{WalshCore.lean} & \emph{End-to-end:} char-$0$ ring degree uniqueness, cube sums, Walsh orthogonality, Parseval, $L_1$ budget $2^{2d-2}$ & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{WalshEndToEnd.lean} & \emph{End-to-end:} Krawtchouk identity, block-sensitivity lift, $B_4 = 9$ (with $\NAE_3\circ\NAE_3$ witness), $B_5$--$B_{10} \le 14, 20, 26, 34, 42, 52$ & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{Capacity.lean} & Layer-weight arithmetic checks for $B_4$--$B_{10}$ (consumed by \texttt{WalshEndToEnd}) & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{Common.lean} & Exact Bareiss PD, Krawtchouk, and Gershgorin row-sum checkers & Standard (kernel-checked) \\
 \texttt{Soundness.lean} & Algebraic lemmas: $|w|\le w^2$, AM--GM, Bareiss Schur-complement identity & \texttt{propext, Classical.choice, Quot.sound} \\
-\texttt{Capacity.lean} & $B_4 \le 9, B_5 \le 14, B_6 \le 20, B_7 \le 26, B_8 \le 34, B_9 \le 42, B_{10} \le 52$ & \texttt{propext, Classical.choice, Quot.sound} \\
-\texttt{Parity.lean} & $\PAR_m + 0^m$ ($m = 2, 3, 4$) Bareiss PD and $A^2 - m^2 < 0.733, 0.441, 0.247$ & \texttt{propext, Classical.choice, Quot.sound} \\
-\texttt{Anchor.lean} & $A_5$ deg-$3$ M\"obius, $5$ dual Bareiss PD, anchor $> 51/50$, $L < 6.03$ & \texttt{propext, Classical.choice, Quot.sound} \\
-\texttt{AnchorPrimal.lean} & All $5$ rescaled $32\times 32$ primal $A_5$ mask matrices (Bareiss PD) & \texttt{propext, Classical.choice, Quot.sound} \\
-\texttt{Arc3.lean}--\texttt{Arc6.lean} & $A_5, A_7, A_9, A_{11}$ ($d = 3..6$) Gershgorin + Rayleigh $> (2d-1)/\sqrt{d}$ & \texttt{propext, Classical.choice} \\
+\texttt{Parity.lean} & \emph{Finite matrix:} $\PAR_m + 0^m$ ($m = 2, 3, 4$) Bareiss PD and $A^2 - m^2 < 0.733, 0.441, 0.247$ & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{Anchor.lean} & \emph{Finite matrix:} $A_5$ deg-$3$ M\"obius, $5$ dual Bareiss PD, anchor $> 51/50$, $L < 6.03$ & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{AnchorPrimal.lean} & \emph{Finite matrix:} all $5$ rescaled $32\times 32$ primal $A_5$ mask matrices (Bareiss PD) & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{Arc3.lean}--\texttt{Arc6.lean} & \emph{Finite matrix:} $A_5, A_7, A_9, A_{11}$ ($d = 3..6$) Gershgorin + Rayleigh $> (2d-1)/\sqrt{d}$ & \texttt{propext, Classical.choice} \\
 \bottomrule
 \end{tabular}
 \end{table}

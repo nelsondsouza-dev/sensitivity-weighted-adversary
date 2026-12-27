@@ -18,7 +18,7 @@ $$2^d \left(c_1 + \sum_{k \ge 2} \min(0, c_k)\right) \le 2^{2d-2} M.$$
 
 Any strict violation rules out $s(f) \ge n$, and therefore rules out $\operatorname{bs}(f) \ge n$ as well (identify each block of a disjoint sensitive packing with a single variable without raising degree).
 
-`certificates/capacity_verify.py` verifies the inequality in exact rational arithmetic, and `lean/TrackQProofs/Capacity.lean` verifies all seven certificates in pure-kernel Lean 4.37.1 (zero Mathlib, zero `sorry`, zero `native_decide`):
+`certificates/capacity_verify.py` verifies the inequality in exact rational arithmetic, and pure-kernel Lean 4.37.1 (`lean/TrackQProofs/WalshCore.lean`, `WalshEndToEnd.lean`, and `Capacity.lean`, zero Mathlib, zero `sorry`, zero `native_decide`) formalizes the theorem end-to-end from Boolean functions, multilinear degree over any characteristic-$0$ commutative ring (including $\mathbb{R}$ and $\mathbb{Q}$), Walsh coefficients, Parseval, Krawtchouk polynomials, and block-sensitivity reduction, covering all seven bounds (plus the $\mathrm{NAE}_3 \circ \mathrm{NAE}_3$ witness for $B_4 = 9$):
 
 | Degree $d$ | Excluded $n$ | Upper bound on $s(f), \operatorname{bs}(f)$ | Ratio $(\text{LHS}/\text{RHS})$ |
 |---:|---:|---:|---:|

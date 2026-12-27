@@ -26,13 +26,15 @@ python3 -B certificates/verify_all.py
 
 ### 2. Pure-Kernel Lean 4.37.1 (zero Mathlib, zero `sorry`, zero custom axioms, zero `native_decide`)
 
-All 10 modules (`Common`, `Soundness`, `Capacity`, `Parity`, `Anchor`, `AnchorPrimal`, `Arc3`, `Arc4`, `Arc5`, `Arc6`) pass `lake build` with standard axioms only (`propext`, `Classical.choice`, `Quot.sound`):
+All 12 modules (`Common`, `Soundness`, `Capacity`, `WalshCore`, `WalshEndToEnd`, `Parity`, `Anchor`, `AnchorPrimal`, `Arc3`, `Arc4`, `Arc5`, `Arc6`) pass `lake build` with standard axioms only (`propext`, `Classical.choice`, `Quot.sound`):
 
 ```bash
 cd lean && lake build
 ```
 
-Note: `Arc3`–`Arc6` ($d = 3\text{--}6$) are verified in both pure-kernel Lean 4.37.1 and exact integer Python; `Arc7`–`Arc8` ($d = 7, 8$) and all $27$ degree-$\le 3$ permutation orbits are verified in exact integer Python via `certificates/verify_all.py`.
+Scope distinction:
+- **End-to-end Boolean-function formalization:** `WalshCore.lean`, `WalshEndToEnd.lean`, and `Capacity.lean` prove Theorem 3.1 and Corollary 3.2 ($B_4 = 9$ with $\mathrm{NAE}_3 \circ \mathrm{NAE}_3$ witness, $B_5 \le 14$, $B_6 \le 20$, $B_7 \le 26$, $B_8 \le 34$, $B_9 \le 42$, $B_{10} \le 52$) directly from Boolean functions `f : (Fin m -> Bool) -> Bool`, multilinear degree over any characteristic-$0$ commutative ring (including $\mathbb{R}$ and $\mathbb{Q}$), Walsh coefficients, Parseval's identity, Krawtchouk polynomials, and block-sensitivity reduction.
+- **Finite integer/rational matrix certificates:** `Parity.lean`, `Anchor.lean`, `AnchorPrimal.lean`, and `Arc3`–`Arc6` kernel-verify exact Bareiss positive-definiteness and Gershgorin/Rayleigh matrix inequalities; the surrounding Boolean-function adversary reductions live on paper. `Arc7`–`Arc8` ($d = 7, 8$) and all $27$ degree-$\le 3$ permutation orbits are verified in exact integer Python via `certificates/verify_all.py`.
 
 ## Directory Layout
 
